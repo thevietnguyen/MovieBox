@@ -1,4 +1,32 @@
+(function checkAdminAuth() {
+    try {
+        const token = localStorage.getItem('adminJwtToken');
+        const userDataString = localStorage.getItem('adminUserData');
+
+        if (!token || !userDataString) {
+            window.location.href = '../admin/login.html';
+            return;
+        }
+
+        const userData = JSON.parse(userDataString);
+        if (userData.role !== 'ADMIN' && userData.role !== 'STAFF') {
+            window.location.href = '../admin/login.html';
+            return;
+        }
+    } catch (e) {
+        window.location.href = '../admin/login.html';
+    }
+})();
+
+
 const adminApi = {
+    getDashboardStats: (callbacks = {}) => {
+        lib.get({ url: `${API_BASE_URL}/admin/dashboard/statistics`, ...callbacks });
+    },
+
+    getRecentShowtimes: (callbacks = {}) => {
+        lib.get({ url: `${API_BASE_URL}/admin/dashboard/recent-showtimes`, ...callbacks });
+    },
     getUsers: (callbacks = {}, query = "") => {
         let url = `${API_BASE_URL}/admin/users?page=${callbacks.page || 0}&size=${callbacks.size || 10}`;
         if (query) {
@@ -19,11 +47,6 @@ const adminApi = {
         lib.delete({ url: `${API_BASE_URL}/admin/users/${userId}`, ...callbacks });
     },
 
-    // getMovies: (callbacks = {}) => {
-    //     const page = callbacks.page || 0;
-    //     const size = callbacks.size || 10;
-    //     lib.get({ url: `${API_BASE_URL}/admin/movies?page=${page}&size=${size}`, ...callbacks });
-    // },
 
     getMovies: (callbacks = {}, query = "") => {
         let url = `${API_BASE_URL}/admin/movies?page=${callbacks.page || 0}&size=${callbacks.size || 10}`;
@@ -93,14 +116,26 @@ const adminApi = {
     getCinemasWithRooms: (callbacks = {}) => {
         lib.get({ url: `${API_BASE_URL}/admin/cinemas/with-rooms`, ...callbacks });
     },
-    getShowtimes: (callbacks = {}) => {
-        lib.get({ url: `${API_BASE_URL}/admin/showtimes`, ...callbacks });
+    getShowtimes: (callbacks = {}, query = "", viewMode = "UPCOMING") => { // Thêm viewMode
+        let url = `${API_BASE_URL}/admin/showtimes?page=${callbacks.page || 0}&size=${callbacks.size || 10}&viewMode=${viewMode}`; // Thêm viewMode vào URL
+        if (query) {
+            url += `&query=${encodeURIComponent(query)}`;
+        }
+        lib.get({ url, ...callbacks });
     },
     createShowtime: (showtimeData, callbacks = {}) => {
         lib.post({ url: `${API_BASE_URL}/admin/showtimes/create`, data: JSON.stringify(showtimeData), ...callbacks });
     },
     deleteShowtime: (showtimeId, callbacks = {}) => {
         lib.delete({ url: `${API_BASE_URL}/admin/showtimes/${showtimeId}/delete`, ...callbacks });
+    },
+
+    getShowtimeById: (showtimeId, callbacks = {}) => {
+        lib.get({ url: `${API_BASE_URL}/admin/showtimes/${showtimeId}`, ...callbacks });
+    },
+
+    updateShowtime: (showtimeId, showtimeData, callbacks = {}) => {
+        lib.put({ url: `${API_BASE_URL}/admin/showtimes/${showtimeId}/update`, data: JSON.stringify(showtimeData), ...callbacks });
     },
 
     createRoom: (cinemaId, roomData, callbacks = {}) => {
@@ -112,47 +147,111 @@ const adminApi = {
     deleteRoom: (roomId, callbacks = {}) => {
         lib.delete({ url: `${API_BASE_URL}/admin/rooms/${roomId}`, ...callbacks });
     },
+
+    getSeatsByRoom: (roomId, callbacks = {}) => {
+        lib.get({ url: `${API_BASE_URL}/admin/seats/room/${roomId}`, ...callbacks });
+    },
+    createSeat: (seatData, callbacks = {}) => {
+        lib.post({ url: `${API_BASE_URL}/admin/seats/create`, data: JSON.stringify(seatData), ...callbacks });
+    },
+    deleteSeat: (seatId, callbacks = {}) => {
+        lib.delete({ url: `${API_BASE_URL}/admin/seats/${seatId}/delete`, ...callbacks });
+    },
+
+    getBookings: (callbacks = {}, query = "") => {
+        let url = `${API_BASE_URL}/admin/bookings?page=${callbacks.page || 0}&size=${callbacks.size || 10}`;
+        if (query) {
+            url += `&query=${encodeURIComponent(query)}`;
+        }
+        lib.get({ url, ...callbacks });
+    },
+    confirmBookingPayment: (bookingId, callbacks) => {
+        lib.post({
+            url: `${API_BASE_URL}/admin/bookings/${bookingId}/confirm-payment`,
+            ...callbacks
+        });
+    },
+    getShowtimesForBooking: (filters, callbacks = {}) => {
+        const params = new URLSearchParams({
+            date: filters.date,
+            page: 0,
+            size: 100
+        });
+        if (filters.movieId) params.append('movieId', filters.movieId);
+        if (filters.cinemaId) params.append('cinemaId', filters.cinemaId);
+        lib.get({
+            url: `${API_BASE_URL}/showtimes?${params.toString()}`,
+            ...callbacks
+        });
+    },
+
+    getSeatStatus: (showtimeId, callbacks = {}) => {
+        lib.get({
+            url: `${API_BASE_URL}/seats/showtime/${showtimeId}`,
+            ...callbacks
+        });
+    },
+
+    holdSeats: (showtimeId, seatIds, holdToken, callbacks) => {
+        lib.post({
+            url: `${API_BASE_URL}/showtimes/${showtimeId}/holds`,
+            data: JSON.stringify({ showtimeId, seatIds, holdToken }),
+            ...callbacks
+        });
+    },
+    releaseSeats: (showtimeId, seatIds, holdToken, callbacks) => {
+        lib.delete({
+            url: `${API_BASE_URL}/showtimes/${showtimeId}/holds`,
+            data: JSON.stringify({ showtimeId, seatIds, holdToken }),
+            ...callbacks
+        });
+    },
+
+    createCounterBooking: (bookingData, callbacks = {}) => {
+        lib.post({
+            url: `${API_BASE_URL}/admin/bookings/create-at-counter`,
+            data: JSON.stringify(bookingData),
+            ...callbacks
+        });
+    },
+
+
+};
+
+let cinemasData = [];
+let moviesData = [];
+
+const fetchFunctionsByTab = {
+    'manage-users': fetchAndRenderUsers,
+    'manage-movies': fetchAndRenderMovies,
+    'manage-news': fetchAndRenderNews,
+    'manage-cinemas': fetchAndRenderCinemas,
+    'manage-schedules': fetchAndRenderShowtimes
 };
 
 document.addEventListener("DOMContentLoaded", function () {
     initializeAdminSession();
     setupNavigation();
+    setupPaginationContainers();
     // setupModals();
+    fetchAndRenderDashboardStats();
+    fetchAndRenderRecentShowtimes();
     setupPopupBehaviors();
     fetchAndRenderUsers();
     fetchAndRenderMovies();
     fetchAndRenderNews();
-    fetchAndRenderMovies();
-    fetchAndRenderNews();
+    // fetchAndRenderMovies();
+    // fetchAndRenderNews();
     fetchAndRenderCinemas();
     fetchAndRenderShowtimes();
+    fetchAndRenderBookings()
+    initializeCounterBooking();
 
     setupTrailerViewer();
     setupGlobalSearch();
     initializeQuillEditor();
     setupDocxImport();
     setupScheduleManagement();
-    // const searchInput = document.getElementById('user-search-input');
-
-    // if (searchInput) {
-    //     searchInput.addEventListener('keyup', (event) => {
-    //         if (event.key === 'Enter') {
-    //             const query = searchInput.value.trim();
-    //             fetchAndRenderUsers(query);
-    //         }
-    //     });
-
-    //     searchInput.addEventListener('input', () => {
-    //         // tìm kiếm ngay khi gõ
-    //         fetchAndRenderUsers(searchInput.value.trim());
-
-    //         // tải lại khi ô trống
-    //         // if (searchInput.value.trim() === '') {
-
-    //         //     fetchAndRenderUsers();
-    //         // }
-    //     });
-    // }
 
     const posterFileInput = document.querySelector('#movie-form-popup input[name="posterFile"]');
     if (posterFileInput) {
@@ -184,19 +283,16 @@ document.addEventListener("DOMContentLoaded", function () {
         thumbnailFileInput.addEventListener('change', function () {
             const file = this.files[0];
             if (!file) return;
-
             const form = this.closest('form');
             const hiddenInput = form.querySelector('input[name="thumbnail"]');
             const previewImg = form.querySelector('.thumbnail-preview');
-
             previewImg.style.display = 'block';
             previewImg.src = 'https://i.gifer.com/ZZ5H.gif';
-
             uploadFile(file, {
                 success: (response) => {
                     lib.showNotify({ type: 'success', title: 'Thành công', message: 'Tải ảnh lên thành công!' });
-                    hiddenInput.value = response.url; 
-                    previewImg.src = response.url;   
+                    hiddenInput.value = response.url;
+                    previewImg.src = response.url;
                 },
                 error: (err) => {
                     lib.showNotify({ type: 'error', title: 'Lỗi Upload', message: err.error || 'Tải ảnh thất bại.' });
@@ -205,7 +301,13 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     }
-
+    const scheduleViewFilter = document.getElementById('schedule-view-filter');
+    if (scheduleViewFilter) {
+        scheduleViewFilter.addEventListener('change', () => {
+            // Khi bộ lọc thay đổi, gọi lại hàm fetch với trang đầu tiên
+            fetchAndRenderShowtimes();
+        });
+    }
 
 });
 
@@ -213,16 +315,95 @@ function initializeAdminSession() {
     const userInfoSpan = document.querySelector(".user-info span");
     if (!userInfoSpan) return;
     try {
-        const userDataString = localStorage.getItem("userData");
+        const userDataString = localStorage.getItem("adminUserData"); // <-- SỬA Ở ĐÂY
         if (userDataString) {
             const userData = JSON.parse(userDataString);
-            if (userData?.fullname && userData.role?.includes("ADMIN")) {
+            if (userData?.fullname && (userData.role?.includes("ADMIN") || userData.role?.includes("STAFF"))) {
                 userInfoSpan.textContent = `Chào, ${userData.fullname}!`;
+                if (userData.role === 'STAFF') {
+                    document.body.classList.add('role-staff');
+                } else if (userData.role === 'ADMIN') {
+                    document.body.classList.add('role-admin');
+                }
             }
         }
     } catch (error) {
         console.error("Lỗi khi xử lý thông tin người dùng:", error);
     }
+}
+
+function fetchAndRenderDashboardStats() {
+    const statsContainer = document.getElementById('dashboard');
+    if (!statsContainer) return;
+
+    // Lấy tất cả các phần tử <p> có data-stat và hiển thị loader
+    const statElements = {
+        ticketsSoldToday: statsContainer.querySelector('[data-stat="ticketsSoldToday"]'),
+        revenueToday: statsContainer.querySelector('[data-stat="revenueToday"]'),
+        newUsersToday: statsContainer.querySelector('[data-stat="newUsersToday"]'),
+        nowShowingMovies: statsContainer.querySelector('[data-stat="nowShowingMovies"]')
+    };
+
+    Object.values(statElements).forEach(el => el.textContent = '...');
+
+    adminApi.getDashboardStats({
+        success: (stats) => {
+            // Định dạng và hiển thị số liệu
+            statElements.ticketsSoldToday.textContent = (stats.ticketsSoldToday || 0).toLocaleString('vi-VN');
+
+            statElements.revenueToday.textContent = new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(stats.revenueToday || 0);
+
+            statElements.newUsersToday.textContent = (stats.newUsersToday || 0).toLocaleString('vi-VN');
+            statElements.nowShowingMovies.textContent = (stats.nowShowingMovies || 0).toLocaleString('vi-VN');
+        },
+        error: (err) => {
+            console.error("Lỗi khi tải dữ liệu dashboard:", err);
+            Object.values(statElements).forEach(el => el.textContent = 'Lỗi');
+        }
+    });
+}
+
+function fetchAndRenderRecentShowtimes() {
+    const tbody = document.getElementById('recent-showtimes-tbody');
+    if (!tbody) return;
+
+    // Hiển thị trạng thái đang tải
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Đang tải...</td></tr>`;
+
+    adminApi.getRecentShowtimes({
+        success: (showtimes) => {
+            tbody.innerHTML = ''; // Xóa trạng thái đang tải
+            if (!showtimes || showtimes.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Không có suất chiếu nào sắp tới.</td></tr>`;
+                return;
+            }
+
+            showtimes.forEach(st => {
+                const row = document.createElement('tr');
+
+                // Định dạng thời gian
+                const formattedTime = new Date(st.startTime).toLocaleTimeString('vi-VN', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                row.innerHTML = `
+                    <td>${st.movieTitle}</td>
+                    <td>${st.cinemaName}</td>
+                    <td>${formattedTime}</td>
+                    <td>${st.ticketsSold} / ${st.roomCapacity}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        },
+        error: (err) => {
+            console.error("Lỗi khi tải suất chiếu gần đây:", err);
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:red;">Không thể tải dữ liệu.</td></tr>`;
+        }
+    });
 }
 
 function setupNavigation() {
@@ -235,6 +416,7 @@ function setupNavigation() {
         'manage-news': 'Tìm theo tiêu đề bài viết...',
         'manage-cinemas': 'Tìm theo tên rạp...',
         'manage-schedules': 'Tìm theo tên phim hoặc tên rạp...',
+        'manage-bookings': 'Tìm kiếm theo email hoặc tên phim',
         'default': 'Tìm kiếm...'
     };
 
@@ -414,7 +596,14 @@ function setupPopupBehaviors() {
                         closeAllPopups();
                         fetchAndRenderShowtimes();
                     },
-                    error: (err) => lib.showNotify({ type: 'error', title: 'Thất Bại', message: `Lỗi: ${err.message}` })
+                    error: (err) => {
+                        lib.showNotify({
+                            type: 'error',
+                            title: 'Không Thể Xóa',
+                            message: err.message || 'Thao tác thất bại.'
+                        });
+                        closeAllPopups();
+                    }
                 });
             }
             return;
@@ -458,74 +647,83 @@ function setupPopupBehaviors() {
             const form = popup.querySelector('form');
             const cinemaId = popup.dataset.id;
             const mode = popup.dataset.mode;
+
+            // BƯỚC 1: Lưu thông tin cơ bản của rạp
             const cinemaData = {
                 name: form.elements['name'].value,
                 address: form.elements['address'].value,
                 city: form.elements['city'].value
             };
 
-            const cinemaCallback = {
-                success: (savedCinema) => {
-                    const savedCinemaId = (mode === 'add') ? savedCinema.id : cinemaId;
-                    const roomRows = form.querySelectorAll('.room-input-row');
-                    const roomPromises = [];
+            // Callback này sẽ được gọi sau khi rạp đã được lưu thành công
+            const handleRooms = (savedCinemaId) => {
+                const roomRows = form.querySelectorAll('.room-input-row');
+                const roomPromises = [];
 
-                    roomRows.forEach(row => {
-                        const roomId = row.dataset.roomId;
-                        const roomData = {
-                            id: row.dataset.roomId ? parseInt(row.dataset.roomId) : null,
-                            name: row.querySelector('input[name="roomName"]').value,
-                            capacity: parseInt(row.querySelector('input[name="roomCapacity"]').value, 10),
-                            screenType: row.querySelector('select[name="roomScreenType"]').value,
-                            isActive: row.querySelector('select[name="roomIsActive"]').value === 'true'
-                        };
+                roomRows.forEach(row => {
+                    const roomId = row.dataset.roomId;
+                    const roomData = {
+                        name: row.querySelector('input[name="roomName"]').value,
+                        capacity: parseInt(row.querySelector('input[name="roomCapacity"]').value, 10),
+                        screenType: row.querySelector('select[name="roomScreenType"]').value,
+                        isActive: row.querySelector('select[name="roomIsActive"]').value === 'true'
+                    };
 
-                        if (roomId) { 
-                            roomPromises.push(new Promise((resolve, reject) => {
-                                adminApi.updateRoom(roomId, roomData, { success: resolve, error: reject });
-                            }));
-                        } else {
-                            roomPromises.push(new Promise((resolve, reject) => {
-                                adminApi.createRoom(savedCinemaId, roomData, { success: resolve, error: reject });
-                            }));
-                        }
-                    });
-                    Promise.all(roomPromises).then(() => {
-                        lib.showNotify({ type: 'success', title: 'Thành Công', message: `Đã ${mode === 'add' ? 'thêm' : 'cập nhật'} rạp phim và các phòng!` });
-                        closeAllPopups();
-                        fetchAndRenderCinemas();
-                    }).catch(err => {
-                        lib.showNotify({ type: 'error', title: 'Lỗi phòng', message: `Lỗi khi lưu phòng: ${err.message}` });
-                    });
-                },
-                error: (err) => lib.showNotify({ type: 'error', title: 'Thất Bại', message: `Lỗi khi lưu rạp: ${err.message}` })
+                    if (roomId) { // Đây là phòng cần cập nhật
+                        roomPromises.push(new Promise((resolve, reject) => {
+                            adminApi.updateRoom(roomId, roomData, { success: resolve, error: reject });
+                        }));
+                    } else { // Đây là phòng mới cần tạo
+                        roomPromises.push(new Promise((resolve, reject) => {
+                            adminApi.createRoom(savedCinemaId, roomData, { success: resolve, error: reject });
+                        }));
+                    }
+                });
+
+                // Chờ tất cả các API phòng hoàn tất
+                Promise.all(roomPromises).then(() => {
+                    lib.showNotify({ type: 'success', title: 'Thành Công', message: `Đã ${mode === 'add' ? 'thêm' : 'cập nhật'} rạp phim và các phòng!` });
+                    closeAllPopups();
+                    fetchAndRenderCinemas();
+                }).catch(err => {
+                    lib.showNotify({ type: 'error', title: 'Lỗi phòng', message: `Lỗi khi lưu phòng: ${err.message}` });
+                });
             };
 
             if (mode === 'add') {
-                adminApi.addCinema(cinemaData, cinemaCallback);
+                adminApi.addCinema(cinemaData, {
+                    success: (savedCinema) => handleRooms(savedCinema.id),
+                    error: (err) => lib.showNotify({ type: 'error', title: 'Thất Bại', message: `Lỗi khi tạo rạp: ${err.message}` })
+                });
             } else {
-                adminApi.updateCinema(cinemaId, cinemaData, cinemaCallback);
+                adminApi.updateCinema(cinemaId, cinemaData, {
+                    success: () => handleRooms(cinemaId),
+                    error: (err) => lib.showNotify({ type: 'error', title: 'Thất Bại', message: `Lỗi khi cập nhật rạp: ${err.message}` })
+                });
             }
             return;
         }
 
+        // --- Logic cho nút "Thêm phòng" ---
         const addRoomBtn = event.target.closest('#add-room-btn');
         if (addRoomBtn) {
             const container = document.getElementById('room-management-container');
-            if (container) {
-                container.insertAdjacentHTML('beforeend', createRoomInputRow());
-            }
+            container.insertAdjacentHTML('beforeend', createRoomInputRow());
             return;
         }
+
+        // --- Logic cho nút "Xóa phòng" ---
         const deleteRoomBtn = event.target.closest('.delete-room-btn');
         if (deleteRoomBtn) {
             const roomRow = deleteRoomBtn.closest('.room-input-row');
             const roomId = roomRow.dataset.roomId;
-            if (!roomId) {
+
+            if (!roomId) { // Phòng mới, chưa lưu -> chỉ xóa khỏi UI
                 roomRow.remove();
                 return;
             }
-            if (confirm(`Bạn có chắc muốn xóa phòng này không? Hành động này không thể hoàn tác.`)) {
+
+            if (confirm(`Bạn có chắc muốn xóa phòng này? Nếu phòng có lịch chiếu, hành động sẽ thất bại.`)) {
                 adminApi.deleteRoom(roomId, {
                     success: () => {
                         lib.showNotify({ type: 'success', title: 'Thành Công', message: 'Đã xóa phòng.' });
@@ -536,6 +734,89 @@ function setupPopupBehaviors() {
             }
             return;
         }
+
+        const seatEditor = event.target.closest('.seat-editor');
+        if (seatEditor) {
+            if (seatEditor.classList.contains('exists')) {
+                seatEditor.classList.remove('exists');
+                seatEditor.classList.add('to-delete');
+            } else if (seatEditor.classList.contains('to-delete')) {
+                seatEditor.classList.remove('to-delete');
+                seatEditor.classList.add('exists');
+            } else if (seatEditor.classList.contains('empty')) {
+                seatEditor.classList.remove('empty');
+                seatEditor.classList.add('to-add');
+            } else if (seatEditor.classList.contains('to-add')) {
+                seatEditor.classList.remove('to-add');
+                seatEditor.classList.add('empty');
+            }
+            return;
+        }
+
+        const saveSeatMapBtn = event.target.closest('#save-seat-map-btn');
+        if (saveSeatMapBtn) {
+            const roomId = saveSeatMapBtn.dataset.roomId;
+            const seatsToAdd = document.querySelectorAll('.seat-editor.to-add');
+            const seatsToDelete = document.querySelectorAll('.seat-editor.to-delete');
+
+            const addPromises = Array.from(seatsToAdd).map(seatEl => {
+                const seatData = {
+                    roomId: roomId,
+                    rowLabel: seatEl.dataset.row,
+                    seatNumber: parseInt(seatEl.dataset.number),
+                    type: 'NORMAL' // Hoặc lấy từ một input khác
+                };
+                return new Promise((resolve, reject) => adminApi.createSeat(seatData, { success: resolve, error: reject }));
+            });
+
+            const deletePromises = Array.from(seatsToDelete).map(seatEl => {
+                const seatId = seatEl.dataset.seatId;
+                return new Promise((resolve, reject) => adminApi.deleteSeat(seatId, { success: resolve, error: reject }));
+            });
+
+            Promise.all([...addPromises, ...deletePromises])
+                .then(() => {
+                    lib.showNotify({ type: 'success', title: 'Thành công', message: 'Đã cập nhật sơ đồ ghế!' });
+                    closeAllPopups();
+                })
+                .catch(err => {
+                    lib.showNotify({ type: 'error', title: 'Lỗi', message: `Lỗi khi cập nhật ghế: ${err.message}` });
+                });
+            return;
+        }
+
+        const logoutBtn = event.target.closest('#logout-confirm-popup a.btn-danger');
+        if (logoutBtn) {
+            event.preventDefault();
+            localStorage.removeItem('adminJwtToken'); 
+            localStorage.removeItem('adminUserData');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const confirmPaymentBtn = event.target.closest('.js-confirm-payment');
+        if (confirmPaymentBtn) {
+            const bookingId = confirmPaymentBtn.dataset.bookingId;
+            if (confirm(`Bạn có chắc muốn xác nhận thanh toán cho đơn hàng #${bookingId}?`)) {
+
+                confirmPaymentBtn.textContent = 'Đang xử lý...';
+                confirmPaymentBtn.disabled = true;
+
+                adminApi.confirmBookingPayment(bookingId, {
+                    success: () => {
+                        lib.showNotify({ type: 'success', title: 'Thành công', message: `Đã xác nhận thanh toán cho đơn hàng #${bookingId}.` });
+                        fetchAndRenderBookings();
+                    },
+                    error: (err) => {
+                        lib.showNotify({ type: 'error', title: 'Thất bại', message: err.message || 'Không thể xác nhận đơn hàng.' });
+                        confirmPaymentBtn.textContent = 'Xác nhận';
+                        confirmPaymentBtn.disabled = false;
+                    }
+                });
+            }
+            return; // Dừng lại để không xử lý các sự kiện click khác
+        }
+
     });
     overlays.forEach(overlay => overlay.addEventListener("click", e => {
         if (e.target === overlay) {
@@ -564,41 +845,6 @@ function handlePopupOpen(button) {
     targetPopup.dataset.id = data.id || '';
 
     switch (targetPopupId) {
-        // case "#movie-form-popup":
-        //     const posterUrlInput = form.elements['posterUrl'];
-        //     const posterPreview = document.getElementById('poster-preview');
-
-        //     if (button.classList.contains("js-add-button")) {
-        //         titleElement.textContent = "Thêm Phim Mới";
-        //         targetPopup.dataset.mode = "add";
-        //         if (posterPreview) posterPreview.style.display = 'none';
-        //         if (posterUrlInput) posterUrlInput.value = '';
-        //     } else if (button.classList.contains("js-edit-button")) {
-        //         titleElement.textContent = `Sửa Phim: ${data.title}`;
-        //         targetPopup.dataset.mode = "edit";
-        //         form.elements["title"].value = data.title || "";
-        //         form.elements["genres"].value = data.genres || "";
-        //         form.elements["duration"].value = data.duration || "";
-        //         form.elements["description"].value = data.description || "";
-        //         form.elements["trailerUrl"].value = data.trailerUrl || "";
-        //         const statusFromServer = data.status || "NOW_SHOWING";
-        //         form.elements["status"].value = statusFromServer.toLowerCase().replace('_', '-');
-        //         const currentPosterUrl = data.posterUrl || '';
-
-        //         if (posterUrlInput) {
-        //             posterUrlInput.value = currentPosterUrl;
-        //         }
-
-        //         if (posterPreview) {
-        //             if (currentPosterUrl) {
-        //                 posterPreview.src = currentPosterUrl;
-        //                 posterPreview.style.display = 'block';
-        //             } else {
-        //                 posterPreview.style.display = 'none';
-        //             }
-        //         }
-        //     }
-        //     break;
         case "#movie-form-popup":
             const posterFileInput = form.querySelector('input[name="posterFile"]');
             const posterUrlInput = form.elements['posterUrl'];
@@ -623,7 +869,6 @@ function handlePopupOpen(button) {
 
                 form.elements["title"].value = movieData.title || "";
                 form.elements["genres"].value = movieData.genres || "";
-                // **SỬA LẠI TÊN TRƯỜNG CHO ĐÚNG**
                 form.elements["duration"].value = movieData.durationInMinutes || "";
                 form.elements["description"].value = movieData.description || "";
                 form.elements["trailerUrl"].value = movieData.trailerUrl || "";
@@ -663,23 +908,19 @@ function handlePopupOpen(button) {
 
         case "#cinema-form-popup":
             const roomContainer = targetPopup.querySelector('#room-management-container');
-            roomContainer.innerHTML = ''; // Luôn dọn dẹp container phòng
+            roomContainer.innerHTML = '';
 
             if (button.classList.contains("js-add-button")) {
                 titleElement.textContent = "Thêm Rạp Mới";
                 targetPopup.dataset.mode = "add";
-                // Thêm sẵn một dòng để người dùng nhập
                 roomContainer.innerHTML = createRoomInputRow();
             } else if (button.classList.contains("js-edit-button")) {
                 titleElement.textContent = `Sửa thông tin Rạp: ${data.name}`;
                 targetPopup.dataset.mode = "edit";
 
-                // Điền thông tin cơ bản
                 form.elements["name"].value = data.name || "";
                 form.elements["address"].value = data.address || "";
                 form.elements["city"].value = data.city || "";
-
-                // Gọi API để lấy thông tin chi tiết (bao gồm cả phòng)
                 const cinemaId = data.id;
                 adminApi.getCinemaById(cinemaId, {
                     success: (cinema) => {
@@ -688,7 +929,6 @@ function handlePopupOpen(button) {
                                 roomContainer.insertAdjacentHTML('beforeend', createRoomInputRow(room));
                             });
                         } else {
-                            // Nếu không có phòng nào, thêm sẵn một dòng trống
                             roomContainer.innerHTML = createRoomInputRow();
                         }
                     },
@@ -745,14 +985,126 @@ function handlePopupOpen(button) {
                 if (fileInput) fileInput.value = '';
             }
             break;
+
         case "#schedule-form-popup":
-            titleElement.textContent = "Sửa Lịch Chiếu";
-            form.elements["movie"].value = data.movie || "";
-            form.elements["cinema"].value = data.cinema || "";
-            form.elements["date"].value = data.date || "";
-            form.elements["time"].value = data.time || "";
-            targetPopup.dataset.id = data.id;
+            const popupForm = document.getElementById('popup-schedule-form');
+            const cinemaSelect = document.getElementById('popup-schedule-cinema-select');
+            const roomSelect = document.getElementById('popup-schedule-room-select');
+            const movieSelect = document.getElementById('popup-schedule-movie-select');
+
+            popupForm.reset();
+            popupForm.querySelectorAll('select, input').forEach(el => {
+                el.disabled = false;
+                el.classList.remove('readonly-select');
+            });
+
+            if (button.classList.contains("js-add-button")) {
+                titleElement.textContent = "Thêm Lịch Chiếu Mới";
+                targetPopup.dataset.mode = "add";
+
+                cinemaSelect.innerHTML = '<option value="">-- Vui lòng chọn rạp --</option>';
+                cinemasData.forEach(cinema => cinemaSelect.innerHTML += `<option value="${cinema.id}">${cinema.name}</option>`);
+
+                movieSelect.innerHTML = '<option value="">-- Vui lòng chọn phim --</option>';
+                moviesData.forEach(movie => movieSelect.innerHTML += `<option value="${movie.id}" data-duration="${movie.durationInMinutes}">${movie.title}</option>`);
+
+                roomSelect.innerHTML = '<option value="">-- Chờ chọn rạp --</option>';
+                roomSelect.disabled = true;
+                popupForm.elements['status'].value = 'SCHEDULED';
+                popupForm.elements['status'].disabled = true;
+            }
+            else if (button.classList.contains("js-edit-button")) {
+                titleElement.textContent = "Sửa Lịch Chiếu";
+                targetPopup.dataset.mode = "edit";
+                targetPopup.dataset.id = data.id;
+
+                cinemaSelect.innerHTML = '<option>Đang tải...</option>';
+                roomSelect.innerHTML = '<option>Đang tải...</option>';
+                movieSelect.innerHTML = '<option>Đang tải...</option>';
+                popupForm.querySelectorAll('select, input').forEach(el => el.disabled = true);
+
+                Promise.all([
+                    new Promise((res, rej) => adminApi.getShowtimeById(data.id, { success: res, error: rej })),
+                    new Promise((res, rej) => adminApi.getCinemasWithRooms({ success: res, error: rej })),
+                    new Promise((res, rej) => adminApi.getMovies({ success: page => res(page.content || []), error: rej }))
+                ]).then(([showtime, cinemas, movies]) => {
+                    // Đổ dữ liệu phim và rạp trước
+                    movieSelect.innerHTML = '<option value="">-- Chọn phim --</option>';
+                    movies.forEach(movie => movieSelect.innerHTML += `<option value="${movie.id}" data-duration="${movie.durationInMinutes}">${movie.title}</option>`);
+
+                    cinemaSelect.innerHTML = '<option value="">-- Chọn rạp --</option>';
+                    cinemas.forEach(cinema => cinemaSelect.innerHTML += `<option value="${cinema.id}">${cinema.name}</option>`);
+
+                    // === LOGIC MỚI: TÌM RẠP CHA TỪ ROOM ID ===
+                    let parentCinema = null;
+                    for (const cinema of cinemas) {
+                        if (cinema.rooms && cinema.rooms.some(room => room.id === showtime.roomId)) {
+                            parentCinema = cinema;
+                            break;
+                        }
+                    }
+
+                    if (parentCinema) {
+                        // Đổ dữ liệu phòng từ rạp cha đã tìm thấy
+                        roomSelect.innerHTML = '<option value="">-- Chọn phòng --</option>';
+                        parentCinema.rooms.forEach(room => {
+                            roomSelect.innerHTML += `<option value="${room.id}">${room.name}</option>`;
+                        });
+
+                        // Giờ chúng ta đã có tất cả ID, hãy gán giá trị
+                        const [datePart, timePart] = showtime.startTime.split('T');
+                        cinemaSelect.value = String(parentCinema.id);
+                        roomSelect.value = String(showtime.roomId);
+                        movieSelect.value = String(showtime.movieId);
+
+                        popupForm.elements['price'].value = showtime.price;
+                        popupForm.elements['date'].value = datePart; // Gán trực tiếp chuỗi ngày
+                        popupForm.elements['time'].value = timePart.slice(0, 5);
+                        popupForm.elements['status'].value = showtime.status || 'SCHEDULED';
+                    } else {
+                        // Xử lý trường hợp không tìm thấy
+                        lib.showNotify({ type: 'error', title: 'Lỗi Dữ Liệu', message: 'Không tìm thấy rạp chứa phòng của suất chiếu này.' });
+                        roomSelect.innerHTML = '<option value="">-- Lỗi --</option>';
+                    }
+
+                    // Áp dụng trạng thái không cho sửa
+                    cinemaSelect.disabled = true;
+                    roomSelect.disabled = true;
+                    movieSelect.disabled = true;
+
+                    // Mở khóa các trường được phép sửa
+                    popupForm.elements['price'].disabled = false;
+                    popupForm.elements['date'].disabled = false;
+                    popupForm.elements['time'].disabled = false;
+                    popupForm.elements['status'].disabled = false;
+
+                }).catch(err => {
+                    lib.showNotify({ type: 'error', title: 'Lỗi', message: 'Không thể tải đầy đủ dữ liệu suất chiếu.' });
+                });
+            }
             break;
+
+        case "#seat-editor-popup":
+            const roomId = button.dataset.roomId;
+            const roomName = button.dataset.roomName;
+            const modalTitle = targetPopup.querySelector('#seat-editor-title');
+            const gridContainer = targetPopup.querySelector('#seat-editor-grid');
+            const saveBtn = targetPopup.querySelector('#save-seat-map-btn');
+
+            modalTitle.textContent = `Sơ đồ ghế: ${roomName}`;
+            gridContainer.innerHTML = '<p>Đang tải sơ đồ ghế...</p>';
+            saveBtn.dataset.roomId = roomId;
+
+            adminApi.getSeatsByRoom(roomId, {
+                success: (seats) => {
+                    renderSeatEditor(seats, gridContainer);
+                },
+                error: (err) => {
+                    gridContainer.innerHTML = `<p class="text-danger">Lỗi khi tải sơ đồ ghế.</p>`;
+                }
+            });
+            break;
+
 
         case "#logout-confirm-popup":
             break;
@@ -765,6 +1117,7 @@ function fetchAndRenderUsers(query = "") {
         success: (pageData) => {
             currentUserList = pageData.content || [];
             renderUserTable(currentUserList);
+            renderOrUpdatePagination('users-pagination', pageData, fetchAndRenderUsers);
         },
         error: (err) => {
             console.error("Lỗi fetch user:", err);
@@ -813,6 +1166,7 @@ function fetchAndRenderMovies(query = "") {
         success: (pageData) => {
             currentMovieList = pageData.content || [];
             renderMoviesTable(currentMovieList);
+            renderOrUpdatePagination('movies-pagination', pageData, fetchAndRenderMovies);
         },
         error: (err) => {
             tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: red;">Không thể tải danh sách phim.</td></tr>`;
@@ -854,7 +1208,7 @@ function uploadFile(file, callbacks = {}) {
     formData.append('file', file);
 
     $.ajax({
-        url: `${API_BASE_URL}/files/upload`,
+        url: `${API_BASE_URL}/admin/files/upload`,
         type: 'POST',
         data: formData,
         processData: false,
@@ -932,7 +1286,9 @@ function setupGlobalSearch() {
         'manage-users': fetchAndRenderUsers,
         'manage-movies': fetchAndRenderMovies,
         'manage-news': fetchAndRenderNews,
-        'manage-cinemas': fetchAndRenderCinemas
+        'manage-cinemas': fetchAndRenderCinemas,
+        'manage-schedules': fetchAndRenderShowtimes,
+        'manage-bookings': fetchAndRenderBookings,
     };
 
     let searchTimeout;
@@ -961,9 +1317,9 @@ function fetchAndRenderNews(query = "") {
 
     adminApi.getNews({
         success: (pageData) => {
-            // **LOGIC MỚI: LƯU DỮ LIỆU VÀO BIẾN TẠM THỜI**
             currentNewsList = pageData.content || [];
             renderNewsTable(currentNewsList);
+            renderOrUpdatePagination('news-pagination', pageData, fetchAndRenderNews);
         },
         error: (err) => {
             console.error("Lỗi khi tải tin tức:", err);
@@ -1093,7 +1449,7 @@ function fetchAndRenderCinemas(query = "") {
     adminApi.getCinemas({
         success: (pageData) => {
             renderCinemasTable(pageData.content || []);
-            // Thêm logic phân trang ở đây nếu cần
+            renderOrUpdatePagination('cinemas-pagination', pageData, fetchAndRenderCinemas);
         },
         error: (err) => {
             console.error("Lỗi khi tải danh sách rạp:", err);
@@ -1145,19 +1501,25 @@ function renderCinemasTable(cinemas) {
     });
 }
 
-function fetchAndRenderShowtimes() {
+function fetchAndRenderShowtimes(query = "", pageNumber = 0) {
     const tbody = document.getElementById('schedules-list');
     if (!tbody) return;
 
+    // Lấy giá trị từ bộ lọc mới
+    const viewModeFilter = document.getElementById('schedule-view-filter');
+    const viewMode = viewModeFilter ? viewModeFilter.value : 'UPCOMING';
+
     adminApi.getShowtimes({
+        page: pageNumber,
         success: (pageData) => {
-            renderShowtimesTable(pageData.content || []);
+            const showtimes = pageData.content || [];
+            renderShowtimesTable(showtimes);
+            renderOrUpdatePagination('schedules-pagination', pageData, fetchAndRenderShowtimes);
         },
         error: (err) => {
-            console.error("Lỗi khi tải lịch chiếu:", err);
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: red;">Không thể tải dữ liệu lịch chiếu.</td></tr>`;
+            // ...
         }
-    });
+    }, query, viewMode); 
 }
 
 function renderShowtimesTable(showtimes) {
@@ -1166,7 +1528,7 @@ function renderShowtimesTable(showtimes) {
     tbody.innerHTML = "";
 
     if (showtimes.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Chưa có lịch chiếu nào.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Chưa có lịch chiếu nào.</td></tr>`;
         return;
     }
 
@@ -1175,6 +1537,15 @@ function renderShowtimesTable(showtimes) {
         const startTime = new Date(st.startTime);
         const formattedTime = `${startTime.getHours().toString().padStart(2, '0')}:${startTime.getMinutes().toString().padStart(2, '0')} ${startTime.toLocaleDateString('vi-VN')}`;
         const formattedPrice = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(st.price);
+        let statusText = 'Không xác định';
+        let statusClass = '';
+        if (st.status === 'SCHEDULED') {
+            statusText = 'Đã lên lịch';
+            statusClass = 'status-scheduled';
+        } else if (st.status === 'CANCELLED') {
+            statusText = 'Đã hủy';
+            statusClass = 'status-cancelled';
+        }
 
         row.innerHTML = `
             <td>${st.movieTitle}</td>
@@ -1182,7 +1553,14 @@ function renderShowtimesTable(showtimes) {
             <td>${st.roomName}</td>
             <td>${formattedTime}</td>
             <td>${formattedPrice}</td>
+            <td><span class="status-tag ${statusClass}">${statusText}</span></td> <!-- CELL MỚI -->
             <td>
+                <button class="action-btn edit js-open-popup js-edit-button"
+                    data-popup-target="#schedule-form-popup"
+                    data-id="${st.id}">
+                    <i class="fas fa-edit"></i>
+                </button>
+
                 <button class="action-btn delete js-open-popup"
                     data-popup-target="#delete-confirm-popup"
                     data-item-type="showtime"
@@ -1198,101 +1576,101 @@ function renderShowtimesTable(showtimes) {
 
 
 function setupScheduleManagement() {
-    const cinemaSelect = document.getElementById('schedule-cinema-select');
-    const roomSelect = document.getElementById('schedule-room-select');
-    const movieSelect = document.getElementById('schedule-movie-select');
-    const scheduleForm = document.getElementById('schedule-form');
+    // Tải dữ liệu vào biến toàn cục một lần duy nhất khi trang load
+    // để phục vụ cho chức năng "Thêm mới"
+    adminApi.getCinemasWithRooms({
+        success: (data) => { cinemasData = data || []; }
+    });
+    adminApi.getMovies({
+        success: (page) => { moviesData = page.content || []; }
+    });
+
+    const cinemaSelect = document.getElementById('popup-schedule-cinema-select');
+    const roomSelect = document.getElementById('popup-schedule-room-select');
+    const scheduleForm = document.getElementById('popup-schedule-form');
+    const popup = document.getElementById('schedule-form-popup');
 
     if (!scheduleForm) return;
 
-    let cinemasData = [];
-    let moviesData = [];
-    function populateInitialData() {
-        adminApi.getCinemasWithRooms({
-            success: (data) => {
-                cinemasData = data;
-                cinemaSelect.innerHTML = '<option value="">-- Chọn rạp --</option>';
-                cinemasData.forEach(cinema => {
-                    cinemaSelect.innerHTML += `<option value="${cinema.id}">${cinema.name}</option>`;
-                });
-            }
-        });
-        adminApi.getMovies({
-            success: (moviePage) => {
-                moviesData = moviePage.content; 
-                movieSelect.innerHTML = '<option value="">-- Chọn phim --</option>';
-                moviesData.forEach(movie => {
-                    movieSelect.innerHTML += `<option value="${movie.id}">${movie.title}</option>`;
-                });
-            }
-        });
-    }
-
-    // Khi chọn rạp -> hiển thị phòng
+    // Sự kiện change chỉ cần cho chức năng "Thêm mới"
     cinemaSelect.addEventListener('change', () => {
-        const cinemaId = parseInt(cinemaSelect.value);
-        const selectedCinema = cinemasData.find(c => c.id === cinemaId);
+        if (popup.dataset.mode === 'add') { // Chỉ hoạt động khi thêm mới
+            const cinemaId = parseInt(cinemaSelect.value);
+            const selectedCinema = cinemasData.find(c => c.id === cinemaId);
 
-        roomSelect.innerHTML = '<option value="">-- Chọn phòng --</option>';
-        if (selectedCinema && selectedCinema.rooms) {
-            selectedCinema.rooms.forEach(room => {
-                roomSelect.innerHTML += `<option value="${room.id}">${room.name}</option>`;
-            });
-            roomSelect.disabled = false;
-        } else {
-            roomSelect.disabled = true;
-            roomSelect.innerHTML = '<option value="">-- Chờ chọn rạp --</option>';
+            roomSelect.innerHTML = '<option value="">-- Chọn phòng --</option>';
+            if (selectedCinema && selectedCinema.rooms) {
+                selectedCinema.rooms.forEach(room => {
+                    roomSelect.innerHTML += `<option value="${room.id}">${room.name}</option>`;
+                });
+                roomSelect.disabled = false;
+            } else {
+                roomSelect.disabled = true;
+                roomSelect.innerHTML = '<option value="">-- Chờ chọn rạp --</option>';
+            }
         }
     });
 
     scheduleForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        const closeAllPopups = () => document.querySelectorAll(".modal-overlay").forEach(o => o.classList.remove("active"));
         const form = e.target;
-        const movieId = form.elements['movie'].value;
+        const mode = popup.dataset.mode;
+        const showtimeId = popup.dataset.id;
+
         const date = form.elements['date'].value;
         const time = form.elements['time'].value;
+        const movieId = form.elements['movie'].value;
+        const roomId = form.elements['room'].value;
+        const price = form.elements['price'].value;
+        const status = form.elements['status'].value;
 
-        if (!movieId || !date || !time) {
-            lib.showNotify({ type: 'error', title: 'Thiếu thông tin', message: 'Vui lòng chọn phim, ngày và giờ chiếu.' });
+        if (!date || !time) {
+            lib.showNotify({ type: 'error', title: 'Thiếu thông tin', message: 'Vui lòng chọn ngày và giờ chiếu.' });
             return;
         }
+        const movieSelectEl = form.elements['movie'];
+        const selectedOption = movieSelectEl.options[movieSelectEl.selectedIndex];
+        const duration = selectedOption ? parseInt(selectedOption.dataset.duration, 10) : 0;
 
-        const selectedMovie = moviesData.find(m => m.id == movieId);
-        if (!selectedMovie) {
-            lib.showNotify({ type: 'error', title: 'Lỗi', message: 'Không tìm thấy thông tin phim đã chọn.' });
+        if (!duration) {
+            lib.showNotify({ type: 'error', title: 'Lỗi', message: 'Không tìm thấy thời lượng phim.' });
             return;
         }
+        const startTime = `${date}T${time}:00`;
+        const dateParts = date.split('-').map(Number);
+        const timeParts = time.split(':').map(Number);
+        const startTimeObj = new Date(dateParts[0], dateParts[1] - 1, dateParts[2], timeParts[0], timeParts[1]);
+        const endTimeObj = new Date(startTimeObj.getTime() + duration * 60000);
 
-        const startTimeObj = new Date(`${date}T${time}:00`);
-        const endTimeObj = new Date(startTimeObj.getTime() + selectedMovie.durationInMinutes * 60000);
-        const formatDateTimeLocal = (date) => {
-            const pad = (num) => num.toString().padStart(2, '0');
-            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-        };
+        // 3. Format endTime thành chuỗi "YYYY-MM-DDTHH:mm:ss" theo cách thủ công để tránh timezone
+        const pad = (num) => String(num).padStart(2, '0');
+        const endTimeDate = `${endTimeObj.getFullYear()}-${pad(endTimeObj.getMonth() + 1)}-${pad(endTimeObj.getDate())}`;
+        const endTimeTime = `${pad(endTimeObj.getHours())}:${pad(endTimeObj.getMinutes())}:00`;
+        const endTime = `${endTimeDate}T${endTimeTime}`;
 
-        const startTime = formatDateTimeLocal(startTimeObj);
-        const endTime = formatDateTimeLocal(endTimeObj);
-        const showtimeData = {
-            roomId: form.elements['room'].value,
-            movieId: movieId,
-            startTime: startTime,
-            endTime: endTime,
-            price: form.elements['price'].value
-        };
-
-        adminApi.createShowtime(showtimeData, {
-            success: () => {
-                lib.showNotify({ type: 'success', title: 'Thành công', message: 'Đã tạo lịch chiếu mới.' });
-                form.reset();
-                roomSelect.innerHTML = '<option value="">-- Chờ chọn rạp --</option>';
-                roomSelect.disabled = true;
-                fetchAndRenderShowtimes();
-            },
-            error: (err) => lib.showNotify({ type: 'error', title: 'Thất bại', message: err.message || 'Không thể tạo lịch chiếu.' })
-        });
+        if (mode === 'add') {
+            const createData = { roomId, movieId, startTime, endTime, price, status };
+            adminApi.createShowtime(createData, {
+                success: () => {
+                    lib.showNotify({ type: 'success', title: 'Thành công', message: 'Đã tạo lịch chiếu mới.' });
+                    closeAllPopups();
+                    fetchAndRenderShowtimes();
+                },
+                error: (err) => lib.showNotify({ type: 'error', title: 'Thất bại', message: err.message })
+            });
+        } else {
+            const updateData = { startTime, endTime, price, status };
+            adminApi.updateShowtime(showtimeId, updateData, {
+                success: () => {
+                    lib.showNotify({ type: 'success', title: 'Thành công', message: 'Đã cập nhật lịch chiếu.' });
+                    closeAllPopups();
+                    fetchAndRenderShowtimes();
+                },
+                error: (err) => lib.showNotify({ type: 'error', title: 'Thất bại', message: err.message })
+            });
+        }
     });
-
-    populateInitialData();
 }
 
 function createRoomInputRow(room = {}) {
@@ -1301,6 +1679,14 @@ function createRoomInputRow(room = {}) {
     const roomCapacity = room.capacity || '';
     const screenType = room.screenType || '_2D';
     const isActive = room.isActive !== undefined ? room.isActive : true;
+    const manageSeatsBtn = roomId
+        ? `<button type="button" class="action-btn manage-seats-btn js-open-popup"
+                    data-popup-target="#seat-editor-popup"
+                    data-room-id="${roomId}"
+                    data-room-name="${roomName}">
+             <i class="fas fa-couch"></i>
+           </button>`
+        : '';
 
     return `
         <div class="room-input-row" data-room-id="${roomId}">
@@ -1329,6 +1715,7 @@ function createRoomInputRow(room = {}) {
                 </select>
             </div>
             <div class="room-actions">
+                ${manageSeatsBtn}
                 <button type="button" class="action-btn delete-room-btn"><i class="fas fa-trash"></i></button>
             </div>
         </div>
@@ -1336,3 +1723,568 @@ function createRoomInputRow(room = {}) {
 }
 
 
+let initialSeatState = []; // Lưu trạng thái ghế ban đầu
+
+function renderSeatEditor(seats, container) {
+    container.innerHTML = '';
+    initialSeatState = seats.map(s => ({ ...s }));
+    const rows = 'ABCDEFGHIJKLMN'.split('');
+    const cols = 12;
+    rows.forEach(rowLabel => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'seat-editor-row';
+
+        const labelDiv = document.createElement('div');
+        labelDiv.className = 'seat-label';
+        labelDiv.textContent = rowLabel;
+        rowDiv.appendChild(labelDiv);
+        for (let i = 1; i <= cols; i++) {
+            const seatNumber = i;
+            const seat = initialSeatState.find(s => s.rowLabel === rowLabel && s.seatNumber === seatNumber);
+
+            const seatDiv = document.createElement('div');
+            seatDiv.className = 'seat-editor';
+            seatDiv.textContent = i;
+            seatDiv.dataset.row = rowLabel;
+            seatDiv.dataset.number = seatNumber;
+
+            if (seat) {
+                seatDiv.classList.add('exists');
+                seatDiv.dataset.seatId = seat.id;
+            } else {
+                seatDiv.classList.add('empty');
+            }
+            rowDiv.appendChild(seatDiv);
+        }
+        container.appendChild(rowDiv);
+    });
+}
+
+function renderOrUpdatePagination(containerId, pageData, fetchFunction) {
+    const container = document.getElementById(containerId);
+    if (!container) {
+        console.error("Pagination container not found:", containerId);
+        return;
+    }
+    container.innerHTML = '';
+    const currentPage = pageData.number;
+    const totalPages = pageData.totalPages;
+    if (totalPages <= 1) {
+        container.style.display = 'none';
+        return;
+    }
+    container.style.display = 'flex';
+    let paginationHtml = `<button class="pagination-btn" data-page="${currentPage - 1}" ${currentPage === 0 ? 'disabled' : ''}>&laquo;</button>`;
+    let isEllipsisShown = false;
+    for (let i = 0; i < totalPages; i++) {
+        if (i === 0 || i === totalPages - 1 || Math.abs(i - currentPage) <= 2) {
+            paginationHtml += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i + 1}</button>`;
+            isEllipsisShown = false;
+        } else if (!isEllipsisShown) {
+            paginationHtml += `<span class="pagination-ellipsis">...</span>`;
+            isEllipsisShown = true;
+        }
+    }
+    paginationHtml += `<button class="pagination-btn" data-page="${currentPage + 1}" ${currentPage === totalPages - 1 ? 'disabled' : ''}>&raquo;</button>`;
+    container.innerHTML = paginationHtml;
+    container.addEventListener('click', (e) => {
+        if (e.target.matches('.pagination-btn') && !e.target.disabled) {
+            const pageNumber = parseInt(e.target.dataset.page, 10);
+            const query = document.getElementById('global-search-input').value;
+
+            if (fetchFunction) {
+                fetchFunction(query, pageNumber);
+            }
+        }
+    });
+}
+
+// function renderBookingsTable(bookings) {
+//     const tbody = document.getElementById('bookings-list-tbody');
+//     if (!tbody) return;
+//     tbody.innerHTML = "";
+//     if (!bookings || bookings.length === 0) {
+//         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Không có đơn đặt vé nào.</td></tr>`;
+//         return;
+//     }
+//     bookings.forEach(booking => {
+//         const row = document.createElement('tr');
+//         const startTime = new Date(booking.startTime).toLocaleString('vi-VN');
+//         const bookingTime = new Date(booking.bookingTime).toLocaleDateString('vi-VN');
+//         const totalPrice = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(booking.totalPrice);
+//         let statusText = 'N/A';
+//         let statusClass = '';
+//         if (booking.status === 'PAID') {
+//             statusText = 'Đã thanh toán';
+//             statusClass = 'status-confirmed';
+//         } else if (booking.status === 'UNPAID') {
+//             statusText = 'Chưa thanh toán';
+//             statusClass = 'status-cancelled';
+//         }
+//         row.innerHTML = `
+//             <td>#${booking.id}</td>
+//             <td>${booking.userEmail}</td>
+//             <td>${booking.movieTitle}</td>
+//             <td>${startTime}</td>
+//             <td>${totalPrice}</td>
+//             <td>${bookingTime}</td>
+//             <td><span class="status-tag ${statusClass}">${statusText}</span></td>
+//         `;
+//         tbody.appendChild(row);
+//     });
+// }
+
+// Thay thế hàm renderBookingsTable cũ
+
+function renderBookingsTable(bookings) {
+    const tbody = document.getElementById('bookings-list-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    if (!bookings || bookings.length === 0) {
+        // Cập nhật colspan thành 8
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">Không có đơn đặt vé nào.</td></tr>`;
+        return;
+    }
+
+    bookings.forEach(booking => {
+        const row = document.createElement('tr');
+        const startTime = new Date(booking.startTime).toLocaleString('vi-VN');
+        const bookingTime = new Date(booking.bookingTime).toLocaleDateString('vi-VN');
+        const totalPrice = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(booking.totalPrice);
+
+        let statusText = 'N/A';
+        let statusClass = '';
+        if (booking.status === 'PAID') {
+            statusText = 'Đã thanh toán';
+            statusClass = 'status-confirmed';
+        } else if (booking.status === 'UNPAID') {
+            statusText = 'Chưa thanh toán';
+            statusClass = 'status-pending'; // Class mới cho trạng thái chờ
+        } else if (booking.status === 'CANCELLED') {
+            statusText = 'Đã hủy';
+            statusClass = 'status-cancelled';
+        }
+
+        // Tạo ô Hành động một cách linh hoạt
+        const actionCell = `<td>---</td>`;
+
+        row.innerHTML = `
+            <td>#${booking.id}</td>
+            <td>${booking.userEmail}</td>
+            <td>${booking.movieTitle}</td>
+            <td>${startTime}</td>
+            <td>${totalPrice}</td>
+            <td>${bookingTime}</td>
+            <td><span class="status-tag ${statusClass}">${statusText}</span></td>
+            ${actionCell}
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+
+function fetchAndRenderBookings(query = "", pageNumber = 0) {
+    adminApi.getBookings({
+        page: pageNumber,
+        success: (pageData) => {
+            renderBookingsTable(pageData.content || []);
+            renderOrUpdatePagination('bookings-pagination', pageData, fetchAndRenderBookings);
+        },
+        error: (err) => {
+            document.getElementById('bookings-list-tbody').innerHTML = `<tr><td colspan="7" style="text-align:center; color: red;">Không thể tải dữ liệu đặt vé.</td></tr>`;
+        }
+    }, query);
+}
+
+function setupPaginationContainers() {
+    const tabIds = [
+        'manage-movies',
+        'manage-schedules',
+        'manage-cinemas',
+        'manage-users',
+        'manage-news',
+        'manage-bookings',
+
+    ];
+
+    tabIds.forEach(tabId => {
+        const tab = document.getElementById(tabId);
+        const table = tab ? tab.querySelector('.content-table') : null;
+
+        if (table) {
+            const paginationId = tabId.replace('manage-', '') + '-pagination';
+            if (!document.getElementById(paginationId)) {
+                const container = document.createElement('div');
+                container.id = paginationId;
+                container.className = 'pagination-container';
+                table.insertAdjacentElement('afterend', container);
+            }
+        }
+    });
+}
+
+function applyRolePermissions() {
+    try {
+        const userDataString = localStorage.getItem('userData');
+        if (!userDataString) return;
+
+        const userData = JSON.parse(userDataString);
+        if (userData.role === 'STAFF') {
+            document.querySelector('a[href="#manage-movies"]')?.parentElement.remove();
+            document.querySelector('a[href="#manage-cinemas"]')?.parentElement.remove();
+            document.querySelector('a[href="#manage-users"]')?.parentElement.remove();
+            document.querySelector('a[href="#manage-news"]')?.parentElement.remove();
+            document.querySelector('a[href="#settings"]')?.parentElement.remove();
+            document.querySelectorAll('.js-add-button').forEach(btn => btn.style.display = 'none');
+            document.querySelectorAll('.content-section:not(#manage-bookings) .js-edit-button').forEach(btn => btn.style.display = 'none');
+            document.querySelectorAll('.content-section:not(#manage-bookings) .action-btn.delete').forEach(btn => btn.style.display = 'none');
+        }
+    } catch (e) {
+        console.error("Error applying role permissions", e);
+    }
+}
+
+// let stompClient = null;
+
+
+
+
+function initializeCounterBooking() {
+    // DOM elements
+    const step1 = document.getElementById('step1-select-showtime');
+    const step2 = document.getElementById('step2-select-seat');
+    const datePicker = document.getElementById('booking-date-picker');
+    const movieFilter = document.getElementById('booking-movie-filter');
+    const cinemaFilter = document.getElementById('booking-cinema-filter');
+    const showtimesList = document.getElementById('booking-showtimes-list');
+    const seatMap = document.getElementById('booking-seat-map');
+    const backBtn = document.getElementById('back-to-step1-btn');
+    const confirmBtn = document.getElementById('confirm-counter-booking-btn');
+    const summarySeats = document.getElementById('booking-selected-seats');
+    const summaryPrice = document.getElementById('booking-total-price');
+    const showtimeInfo = document.getElementById('selected-showtime-info');
+
+    // State
+    let currentShowtimes = [];
+    let selectedShowtime = null;
+    let selectedSeats = []; // Ghế admin đang chọn
+    let holdToken = null;
+    let stompClient = null;  // Token giữ chỗ cho phiên làm việc của nhân viên
+
+    function connectWebSocket(showtimeId) {
+        if (typeof StompJs === 'undefined' || typeof SockJS === 'undefined') {
+            console.error("Lỗi: Thư viện StompJs hoặc SockJS chưa được tải.");
+            return;
+        }
+        disconnectWebSocket();
+        const socketUrl = WEBSOCKET_URL;
+        stompClient = new StompJs.Client({
+            webSocketFactory: () => new SockJS(socketUrl),
+            debug: () => {},
+            onConnect: (frame) => {
+                console.log('Admin UI connected to WebSocket:', frame);
+                stompClient.subscribe(`/topic/showtimes/${showtimeId}`, (message) => {
+                    try {
+                        const payload = JSON.parse(message.body);
+                        console.groupCollapsed(
+                            `%c[WebSocket] Nhận tin nhắn: %c${payload.type}`,
+                            "color: #999; font-weight: normal;",
+                            "color: #f39c12; font-weight: bold;"
+                        );
+                        console.log(" Ghế bị ảnh hưởng:", payload.seatIds);
+                        console.log(" Dữ liệu đầy đủ:", payload);
+                        console.groupEnd();
+                        const selectedAdminSeatIds = new Set(selectedSeats.map(s => s.id));
+
+                        if (payload.seatIds && Array.isArray(payload.seatIds)) {
+                            payload.seatIds.forEach(seatId => {
+                                if (selectedAdminSeatIds.has(seatId)) {
+                                    return;
+                                }
+
+                                const seatElement = document.querySelector(`.seat-item[data-seat-id='${seatId}']`);
+                                if (seatElement) {
+                                    let newClass = '';
+                                    if (['SEAT_HELD', 'SEAT_PENDING'].includes(payload.type)) {
+                                        newClass = 'held'; // Gán màu cam
+                                    } else if (payload.type === 'SEAT_CONFIRMED') {
+                                        newClass = 'booked'; // Gán màu xám
+                                    } else if (payload.type === 'SEAT_RELEASED') {
+                                        newClass = 'available';
+                                    }
+                                    if (newClass) {
+                                        seatElement.className = `seat-item ${newClass}`;
+                                    }
+                                }
+                            });
+                        }
+                    } catch (e) {
+                        console.error("Lỗi xử lý tin nhắn WebSocket (Admin):", e);
+                    }
+                });
+            },
+            onStompError: (frame) => {
+                console.error('Broker reported error (Admin): ' + frame.headers['message']);
+            }
+        });
+        stompClient.activate();
+    }
+
+    function disconnectWebSocket() {
+        if (stompClient) {
+            stompClient.deactivate();
+            stompClient = null;
+            console.log("Admin UI disconnected from WebSocket.");
+        }
+    }
+
+    // --- FUNCTIONS ---
+    function resetFlow() {
+        if (selectedSeats.length > 0 && holdToken) {
+            adminApi.releaseSeats(selectedShowtime.id, selectedSeats.map(s => s.id), holdToken, {});
+        }
+        step1.classList.add('active');
+        step2.classList.remove('active');
+        step2.style.display = 'none';
+        selectedShowtime = null;
+        selectedSeats = [];
+        holdToken = null;
+        seatMap.innerHTML = '';
+        showtimesList.innerHTML = '<p class="placeholder-text">Vui lòng chọn ngày để xem suất chiếu.</p>';
+        updateBookingSummary();
+        disconnectWebSocket();
+    }
+
+    async function populateFilters() {
+        const moviesPage = await new Promise(res => adminApi.getMovies({ success: res }));
+        const cinemasPage = await new Promise(res => adminApi.getCinemas({ success: res }));
+
+        movieFilter.innerHTML = '<option value="">Tất cả phim</option>';
+        moviesPage.content.forEach(m => movieFilter.innerHTML += `<option value="${m.id}">${m.title}</option>`);
+
+        cinemaFilter.innerHTML = '<option value="">Tất cả rạp</option>';
+        cinemasPage.content.forEach(c => cinemaFilter.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+    }
+
+    function fetchAndRenderShowtimesForBooking() {
+        const date = datePicker.value;
+        const movieId = movieFilter.value;
+        const cinemaId = cinemaFilter.value;
+
+        if (!date) return;
+        showtimesList.innerHTML = '<div class="loader"></div>';
+
+        const filters = {
+            date: date,
+            movieId: movieId,
+            cinemaId: cinemaId
+        };
+        adminApi.getShowtimesForBooking(filters, {
+            success: (pageData) => {
+                currentShowtimes = pageData.content || [];
+                renderShowtimesForBooking(pageData.content || []);
+            },
+            error: (err) => {
+                showtimesList.innerHTML = '<p class="placeholder-text">Lỗi khi tải suất chiếu.</p>';
+                console.error("Lỗi fetch showtimes for booking:", err);
+            }
+        });
+    }
+
+    function renderShowtimesForBooking(showtimes) {
+        if (showtimes.length === 0) {
+            showtimesList.innerHTML = '<p class="placeholder-text">Không có suất chiếu phù hợp.</p>';
+            return;
+        }
+        const groupedByCinema = showtimes.reduce((acc, st) => {
+            if (!acc[st.cinemaName]) {
+                acc[st.cinemaName] = {};
+            }
+            if (!acc[st.cinemaName][st.movieTitle]) {
+                acc[st.cinemaName][st.movieTitle] = [];
+            }
+            acc[st.cinemaName][st.movieTitle].push(st);
+            return acc;
+        }, {});
+
+        let html = '';
+        for (const cinemaName in groupedByCinema) {
+            html += `<div class="showtime-group-admin"><h4><i class="fas fa-landmark"></i> ${cinemaName}</h4>`;
+            for (const movieTitle in groupedByCinema[cinemaName]) {
+                html += `<h5>${movieTitle}</h5><div class="showtime-slots-admin">`;
+                groupedByCinema[cinemaName][movieTitle].forEach(st => {
+                    const time = new Date(st.startTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                    html += `<div class="showtime-slot" data-showtime-id="${st.id}">${st.roomName} - ${time}</div>`;
+                });
+                html += `</div>`;
+            }
+            html += `</div>`;
+        }
+        showtimesList.innerHTML = html;
+    }
+
+    function handleShowtimeClick(e) {
+        const target = e.target.closest('.showtime-slot');
+        if (!target) return;
+
+        const showtimeId = parseInt(target.dataset.showtimeId);
+        selectedShowtime = currentShowtimes.find(st => st.id === showtimeId);
+
+        if (!selectedShowtime) {
+            console.error("Không tìm thấy thông tin suất chiếu với ID:", showtimeId);
+            lib.showNotify({type: 'error', title: 'Lỗi', message: 'Không tìm thấy dữ liệu suất chiếu.'});
+            return;
+        }
+        step1.classList.remove('active');
+        step2.classList.add('active');
+        step2.style.display = 'block';
+        showtimeInfo.textContent = `Bước 2: Chọn Ghế - ${selectedShowtime.movieTitle} - ${new Date(selectedShowtime.startTime).toLocaleString('vi-VN')}`;
+        seatMap.innerHTML = '<div class="loader"></div>';
+        adminApi.getSeatStatus(showtimeId, {
+            success: (seatStatus) => {
+                renderSeatMapForBooking(seatStatus);
+            },
+            error: (err) => {
+                seatMap.innerHTML = '<p class="placeholder-text error">Không thể tải sơ đồ ghế.</p>';
+            }
+        });
+        connectWebSocket(showtimeId);
+    }
+
+    function renderSeatMapForBooking(seatStatus) {
+        seatMap.innerHTML = '';
+        if (!seatStatus || seatStatus.length === 0) {
+            seatMap.innerHTML = '<p class="placeholder-text">Sơ đồ ghế cho phòng này chưa được thiết lập.</p>';
+            return;
+        }
+
+        const selectedAdminSeatIds = new Set(selectedSeats.map(s => s.id));
+
+        const seatsByRow = seatStatus.reduce((acc, seat) => {
+            (acc[seat.rowLabel] = acc[seat.rowLabel] || []).push(seat);
+            return acc;
+        }, {});
+
+        const rowLabels = Object.keys(seatsByRow).sort((a, b) => a.localeCompare(b));
+
+        rowLabels.forEach(rowLabel => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'seat-row';
+            rowDiv.innerHTML = `<div class="seat-row-label">${rowLabel}</div>`;
+
+            seatsByRow[rowLabel].sort((a, b) => a.seatNumber - b.seatNumber).forEach(seat => {
+                const seatDiv = document.createElement('div');
+                let seatClass = '';
+
+                // LOGIC 4 TRẠNG THÁI CHO ADMIN
+                switch (seat.status) {
+                    case 'BOOKED':
+                        seatClass = 'booked';
+                        break;
+                    case 'HELD':
+                        seatClass = 'held'; // Bạn cần thêm class 'held' vào CSS của admin
+                        break;
+                    case 'AVAILABLE':
+                    default:
+                        seatClass = selectedAdminSeatIds.has(seat.seatId) ? 'selected' : 'available';
+                        break;
+                }
+
+                seatDiv.className = `seat-item ${seatClass}`;
+                seatDiv.dataset.seatId = seat.seatId;
+                seatDiv.dataset.seatName = `${seat.rowLabel}${seat.seatNumber}`;
+                seatDiv.textContent = seat.seatNumber;
+                rowDiv.appendChild(seatDiv);
+            });
+            seatMap.appendChild(rowDiv);
+        });
+    }
+
+    function handleSeatClick(e) {
+        const seatElement = e.target.closest('.seat-item');
+        // NGĂN CLICK VÀO GHẾ BOOKED HOẶC HELD
+        if (!seatElement || seatElement.classList.contains('booked') || seatElement.classList.contains('held')) return;
+
+        const seatId = parseInt(seatElement.dataset.seatId);
+        const seatName = seatElement.dataset.seatName;
+        const isSelected = seatElement.classList.contains('selected');
+
+        if (isSelected) {
+            // BỎ CHỌN GHẾ
+            adminApi.releaseSeats(selectedShowtime.id, [seatId], holdToken, {
+                success: () => {
+                    seatElement.className = 'seat-item available'; // Trả về đúng trạng thái
+                    selectedSeats = selectedSeats.filter(s => s.id !== seatId);
+                    updateBookingSummary();
+                }
+            });
+        } else if (seatElement.classList.contains('available')) {
+            // CHỌN GHẾ
+            adminApi.holdSeats(selectedShowtime.id, [seatId], holdToken, {
+                success: (response) => {
+                    if (response.holdToken) holdToken = response.holdToken;
+                    seatElement.className = 'seat-item selected'; // Chuyển sang màu hồng
+                    selectedSeats.push({ id: seatId, name: seatName });
+                    updateBookingSummary();
+                },
+                error: (err) => {
+                    lib.showNotify({ type: 'error', title: 'Ghế đã bị giữ', message: err.message || 'Ghế này vừa có người khác chọn.' });
+                    adminApi.getSeatStatus(selectedShowtime.id, { success: renderSeatMapForBooking });
+                }
+            });
+        }
+    }
+
+    function updateBookingSummary() {
+        if (!selectedShowtime) return;
+        summarySeats.textContent = selectedSeats.map(s => s.name).join(', ') || 'Chưa chọn';
+        const total = selectedSeats.length * selectedShowtime.price;
+        summaryPrice.textContent = `${total.toLocaleString('vi-VN')} VNĐ`;
+        confirmBtn.disabled = selectedSeats.length === 0;
+    }
+
+    function handleConfirmBooking() {
+        if (selectedSeats.length === 0 || !selectedShowtime) return;
+
+        const payload = {
+            showtimeId: selectedShowtime.id,
+            seatIds: selectedSeats.map(s => s.id)
+        };
+
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+        adminApi.createCounterBooking(payload, {
+            success: (bookingResponse) => {
+                lib.showNotify({ type: 'success', title: 'Thành công', message: `Đã tạo đơn hàng #${bookingResponse.id}` });
+                // Không cần nhả ghế vì createCounterBooking đã xử lý
+                // Chỉ cần reset giao diện
+                resetFlow();
+                // Tải lại danh sách booking để nhân viên thấy đơn vừa tạo
+                fetchAndRenderBookings();
+            },
+            error: (err) => {
+                lib.showNotify({ type: 'error', title: 'Thất bại', message: err.message });
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Xác Nhận & In Vé';
+                // Tải lại sơ đồ ghế để xem ghế nào đã bị chiếm
+                adminApi.getSeatStatus(selectedShowtime.id, { success: renderSeatMapForBooking });
+            }
+        });
+    }
+
+    // --- EVENT LISTENERS ---
+    datePicker.addEventListener('change', fetchAndRenderShowtimesForBooking);
+    movieFilter.addEventListener('change', fetchAndRenderShowtimesForBooking); // Sửa từ renderShowtimes...
+    cinemaFilter.addEventListener('change', fetchAndRenderShowtimesForBooking);
+    showtimesList.addEventListener('click', handleShowtimeClick);
+    seatMap.addEventListener('click', handleSeatClick);
+    backBtn.addEventListener('click', resetFlow);
+    confirmBtn.addEventListener('click', handleConfirmBooking);
+
+    // --- INITIALIZATION ---
+    datePicker.value = new Date().toISOString().split('T')[0];
+    populateFilters().then(() => {
+        fetchAndRenderShowtimesForBooking();
+    });
+}

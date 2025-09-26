@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/movies")
 @RequiredArgsConstructor
@@ -29,6 +31,11 @@ public class MovieController {
         Pageable pageable = PageRequest.of(page, size, Sort.by("releaseDate").descending());
         Page<MovieResponseDTO> moviePage = movieService.getPublishedMovies(status, pageable);
         return ResponseEntity.ok(moviePage);
+    }
+
+    @GetMapping("/for-filter")
+    public ResponseEntity<List<MovieResponseDTO>> getMoviesForFilter() {
+        return ResponseEntity.ok(movieService.getMoviesForFilter());
     }
 
 }

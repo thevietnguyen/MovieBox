@@ -17,12 +17,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/admin/movies")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
 public class AdminMovieController {
 
     private final MovieService movieService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public Page<MovieResponseDTO> getMovies(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -33,12 +33,14 @@ public class AdminMovieController {
     }
 
     @PostMapping("/create")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<MovieResponseDTO> createMovie(@Valid @RequestBody MovieRequestDTO movieRequestDTO) {
         MovieResponseDTO createdMovie = movieService.createMovie(movieRequestDTO);
         return new ResponseEntity<>(createdMovie, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}/update-movies")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<MovieResponseDTO> updateMovie(@PathVariable Long id, @Valid @RequestBody MovieRequestDTO movieRequestDTO) {
         MovieResponseDTO updatedMovie = movieService.updateMovie(id, movieRequestDTO);
         return ResponseEntity.ok(updatedMovie);
@@ -46,6 +48,7 @@ public class AdminMovieController {
 
 
     @DeleteMapping("/{id}/delete-movies")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteMovie(@PathVariable Long id) {
         movieService.deleteMovie(id);
         return ResponseEntity.noContent().build();

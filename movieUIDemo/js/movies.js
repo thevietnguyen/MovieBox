@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
         movies.forEach(movie => {
             const releaseDate = new Date(movie.releaseDate).toLocaleDateString('vi-VN');
             const detailsHtml = movie.status === 'NOW_SHOWING'
-                ? `<a href="schedules.html?movie=${movie.id}" class="btn btn-primary btn-small"><i class="fas fa-ticket-alt"></i> Đặt Vé</a>`
+                ? `<a href="schedules.html?movieId=${movie.id}" class="btn btn-primary"><i class="fas fa-ticket-alt"></i> Đặt vé</a>`
                 : `<p class="release-date">Khởi chiếu: ${releaseDate}</p>`;
             const movieCardHtml = `
                 <div class="movie-card-static">
@@ -69,8 +69,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const modalTitle = document.getElementById('trailer-modal-title');
         const iframe = document.getElementById('trailer-iframe');
         const closeBtn = modal.querySelector('.close-modal-btn');
-
-        // Hàm chuyển đổi URL YouTube sang dạng embed
         function getYouTubeEmbedUrl(url) {
             if (!url) return "";
             let videoId = '';
@@ -81,12 +79,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1` : "";
         }
-
-        // Mở modal (sử dụng event delegation)
         document.body.addEventListener('click', (event) => {
             const playButton = event.target.closest('.js-play-trailer');
             if (playButton) {
-                event.preventDefault(); // Ngăn link điều hướng
+                event.preventDefault(); 
                 
                 const trailerUrl = playButton.dataset.trailerUrl;
                 const movieTitle = playButton.dataset.movieTitle;
@@ -97,22 +93,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     iframe.src = embedUrl;
                     modal.classList.add('active');
                 } else {
-                    // (Tùy chọn) có thể dùng lib.showNotify ở đây nếu có
                     alert('Trailer cho phim này hiện không có sẵn.');
                 }
             }
         });
-
-        // Đóng modal
         function closeModal() {
             modal.classList.remove('active');
-            // QUAN TRỌNG: Dừng video khi đóng modal để không bị phát trong nền
             iframe.src = ''; 
         }
 
         closeBtn.addEventListener('click', closeModal);
         modal.addEventListener('click', (event) => {
-            // Chỉ đóng khi click vào nền overlay, không phải nội dung bên trong
             if (event.target === modal) {
                 closeModal();
             }

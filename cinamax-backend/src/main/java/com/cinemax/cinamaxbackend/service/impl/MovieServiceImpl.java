@@ -83,6 +83,18 @@ public class MovieServiceImpl implements MovieService {
         MovieStatus movieStatus = MovieStatus.valueOf(status.toUpperCase());
         return movieRepository.findByStatus(movieStatus, pageable).map(movieMapper::toResponseDTO);
     }
+    @Override
+    @Transactional(readOnly = true)
+    public List<MovieResponseDTO> getMoviesForFilter() {
+        Specification<Movie> spec = (root, query, cb) ->
+                cb.or(
+                        cb.equal(root.get("status"), MovieStatus.NOW_SHOWING),
+                        cb.equal(root.get("status"), MovieStatus.COMING_SOON)
+                );
+        return movieRepository.findAll(spec).stream()
+                .map(movieMapper::toResponseDTO)
+                .collect(Collectors.toList());
+    }
 
 //    @Override
 //    public Page<MovieResponseDTO> searchMovies(String query, int page, int size) {
@@ -90,4 +102,5 @@ public class MovieServiceImpl implements MovieService {
 //        Page<Movie> moviePage = movieRepository.findByTitleContainingIgnoreCase(query, pageable);
 //        return moviePage.map(movieMapper::toResponseDTO);
 //    }
+
 }

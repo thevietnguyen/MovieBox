@@ -7,7 +7,7 @@
     <title>MovieBox</title>
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/font.css">
-    <link rel="stylesheet" href="./libs/fontawesome-free-7.0.0-web/css/all.min.css">
+    <link rel="stylesheet" href="./libs/fontawesome-free-6.7.2-web/css/all.min.css">
     <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> -->
     <!-- <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
         rel="stylesheet"> -->
@@ -19,44 +19,15 @@
     <main>
         <section class="hero">
             <div class="hero-slider">
-                <!-- Slide 1 -->
-                <div class="hero-slide active"
-                    style="background-image: url('https://i0.wp.com/teaser-trailer.com/wp-content/uploads/2019/01/Polar-new-banner.jpg?ssl=1');">
-                    <div class="hero-content">
-                        <h1>Avengers: Kỷ Nguyên Mới</h1>
-                        <p>Các anh hùng hợp nhất chống lại một mối đe dọa toàn cầu mới.</p>
-                    </div>
-                </div>
-
-                <!-- Slide 2 -->
-                <div class="hero-slide"
-                    style="background-image: url('https://i.ytimg.com/vi/hTCfn_Bq-B0/maxresdefault.jpg');">
-                    <div class="hero-content">
-                        <h1>Chiến Binh Dải Ngân Hà</h1>
-                        <p>Dấn thân vào một cuộc phiêu lưu vũ trụ ngoài sức tưởng tượng.</p>
-                    </div>
-                </div>
-
-                <!-- Slide 3 -->
-                <div class="hero-slide"
-                    style="background-image: url('https://collider.com/wp-content/uploads/inception_movie_poster_banner_02.jpg');">
-                    <div class="hero-content">
-                        <h1>Thám Tử Bóng Đêm</h1>
-                        <p>Một câu chuyện tội phạm gai góc trong bóng tối của thành phố.</p>
-                    </div>
-                </div>
             </div>
 
             <div class="hero-buttons-fixed">
-                <button class="btn btn-primary"><i class="fas fa-ticket-alt"></i> Đặt Vé Ngay</button>
-                <button class="btn btn-secondary"><i class="fas fa-play"></i> Xem Trailer</button>
-            </div>
+                <button class="btn btn-primary" id="hero-book-btn"><i class="fas fa-ticket-alt"></i> Đặt Vé
+                    Ngay</button>
 
-            <!-- Dots -->
+                <button class="btn btn-secondary" id="hero-trailer-btn"><i class="fas fa-play"></i> Xem Trailer</button>
+            </div>
             <div class="hero-slider-dots">
-                <span class="dot active" data-index="0"></span>
-                <span class="dot" data-index="1"></span>
-                <span class="dot" data-index="2"></span>
             </div>
         </section>
 
@@ -86,7 +57,7 @@
                         <h2>Ưu Đãi Đặc Biệt Thứ Ba!</h2>
                         <p>Giảm 50% giá vé cho tất cả các suất chiếu vào mỗi Thứ Ba. Đừng bỏ lỡ những ưu đãi tuyệt vời
                             nhất!</p>
-                        <button class="btn btn-primary">Tìm Hiểu Thêm <i class="fas fa-arrow-right"></i></button>
+<!--                        <button class="btn btn-primary">Tìm Hiểu Thêm <i class="fas fa-arrow-right"></i></button>-->
                     </div>
                     <div class="promo-image">
                         <img src="./assets/image/khuyen_mai.png" alt="Quảng cáo bắp nước và vé">
@@ -101,39 +72,11 @@
                 <a href="./pages/news.html" class="view-all">Xem Tất Cả</a>
             </div>
 
-            <div class="movie-grid-news">
-                <!-- Tin tức hiển thị -->
-                <div class="movie-card-horizontal">
-                    <img src="https://cdn.moveek.com/storage/media/cache/small/684bf5787416c665569932.jpg"
-                        alt="Ảnh tin tức">
-                    <div class="movie-info">
-                        <h3>Phần Tiếp Theo Của Bom Tấn Được Công Bố</h3>
-                        <p>Hãng phim đã chính thức công bố phần tiếp theo với sự trở lại của...</p>
-                        <button class="btn btn-dark">Đọc Thêm</button>
-                    </div>
-                </div>
-                <div class="movie-card-horizontal">
-                    <img src="https://cdn.moveek.com/storage/media/cache/small/68463fe674691421724407.png"
-                        alt="Ảnh tin tức">
-                    <div class="movie-info">
-                        <h3>Hậu Trường: Chiến Binh Dải Ngân Hà</h3>
-                        <p>Hãy cùng xem hậu trường thực hiện bộ phim được mong đợi nhất...</p>
-                        <button class="btn btn-dark">Đọc Thêm</button>
-                    </div>
-                </div>
-                <div class="movie-card-horizontal">
-                    <img src="https://cdn.moveek.com/storage/media/cache/small/684581acd4494328478780.jpg"
-                        alt="Ảnh tin tức">
-                    <div class="movie-info">
-                        <h3>Đạo Diễn Tiết Lộ Dự Án Khoa Học Viễn Tưởng Mới</h3>
-                        <p>Đạo diễn nổi tiếng hé lộ về bộ phim khoa học viễn tưởng tiếp theo của mình.</p>
-                        <button class="btn btn-dark">Đọc Thêm</button>
-                    </div>
-                </div>
+            <!-- SỬA LẠI ĐÂY: Để lại container rỗng với một ID để JS có thể tìm thấy -->
+            <div id="homepage-news-grid" class="movie-grid-news">
+                <!-- Các bài viết sẽ được chèn vào đây bởi JavaScript -->
+                <p>Đang tải tin tức...</p>
             </div>
-            <!-- <div style="text-align: center; margin-top: 25px;">
-            <a id="toggle-news" class="view-all" style="cursor: pointer;">▼ Xem Thêm</a>
-        </div> -->
         </section>
 
         <section class="our-cinemas-enhanced container">
@@ -146,21 +89,21 @@
                     <!-- Rạp 1 -->
                     <div class="cinema-item active"
                         data-map-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.447689498266!2d106.7001920750431!3d10.77699998937189!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f495b597837%3A0x93361a6665e71415!2zTmjDoCBow6F0IFRow6BuaCBwaOG7kSAoU-G6o2kgR8OybiBPcGVyYSBIb3VzZSk!5e0!3m2!1svi!2s!4v1689674682025!5m2!1svi!2s">
-                        <h4>MovieBox Hai Bà Trưng</h4>
-                        <p>123 Minh Khai</p>
+                        <h4>MovieBox Vincom</h4>
+                        <p>191 Bà Triệu</p>
                     </div>
                     <!-- Rạp 2 -->
                     <div class="cinema-item"
                         data-map-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.1246294713735!2d106.7494396750434!3d10.801648489348184!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752677b9496669%3A0x78933b935a39556d!2sEstella%20Place!5e0!3m2!1svi!2s!4v1689674751493!5m2!1svi!2s">
-                        <h4>MovieBox Cầu Giấy</h4>
-                        <p>456 Yên Hòa</p>
+                        <h4>MovieBox Crescent Mall</h4>
+                        <p>101 Tôn Dật Tiên, Quận 7</p>
                     </div>
                     <!-- Rạp 3 -->
-                    <div class="cinema-item"
-                        data-map-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3920.063234978051!2d106.6970425750424!3d10.729783889417833!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317528a9779e568f%3A0x3344d2d480838618!2sSC%20VivoCity!5e0!3m2!1svi!2s!4v1689674797033!5m2!1svi!2s">
-                        <h4>MovieBox Bắc Từ Liêm</h4>
-                        <p>789 Đức Thắng</p>
-                    </div>
+<!--                    <div class="cinema-item"-->
+<!--                        data-map-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3920.063234978051!2d106.6970425750424!3d10.729783889417833!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317528a9779e568f%3A0x3344d2d480838618!2sSC%20VivoCity!5e0!3m2!1svi!2s!4v1689674797033!5m2!1svi!2s">-->
+<!--                        <h4>MovieBox Bắc Từ Liêm</h4>-->
+<!--                        <p>789 Đức Thắng</p>-->
+<!--                    </div>-->
                 </div>
                 <div class="cinemas-map">
                     <iframe id="cinema-location-map"
@@ -188,6 +131,7 @@
             </div>
         </div>
     </div>
+
 
     <div id="footer-placeholder"></div>
 
@@ -261,6 +205,8 @@
     <script src="./js/lib.js"></script>
     <script src="./js/main.js"></script>
     <script src="./js/homepage.js"></script>
+    <script src="js/layout-loader.js"></script>
+    <script>loadLayout();</script>
 </body>
 
 </html>

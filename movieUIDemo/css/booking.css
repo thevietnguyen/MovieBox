@@ -1,0 +1,87 @@
+/* css/booking.css */
+.page-header-simple {
+    text-align: center;
+    padding: 40px 0;
+}
+.page-header-simple h1 { font-size: 2.5rem; margin-bottom: 10px; }
+.page-header-simple p { font-size: 1.1rem; color: var(--text-medium); }
+
+.booking-confirmation-section {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.booking-info-card, .booking-summary-card {
+    background-color: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    margin-bottom: 20px;
+}
+.booking-info-card h3 { font-size: 1.8rem; margin-bottom: 15px; color: var(--primary-color); }
+.booking-info-card p { font-size: 1.1rem; color: var(--text-medium); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+.booking-info-card p i { width: 20px; text-align: center; color: var(--primary-color); }
+
+.booking-summary-card h4 { font-size: 1.2rem; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+.summary-item { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 1rem; }
+.summary-item .summary-value { font-weight: 600; color: var(--text-light); }
+.summary-item.total { font-size: 1.2rem; font-weight: bold; margin-top: 20px; padding-top: 15px; border-top: 1px solid #333; }
+.summary-item .total-price { color: var(--primary-color); }
+
+.payment-method {
+    background-color: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    position: sticky;
+    top: 100px;
+}
+.payment-method h4 { font-size: 1.2rem; margin-bottom: 20px; }
+.payment-option { display: flex; align-items: center; gap: 15px; padding: 15px; border: 1px solid #333; border-radius: 6px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+.payment-option:hover { border-color: var(--primary-color); }
+.payment-option.active { border-color: var(--primary-color); background-color: rgba(231, 31, 102, 0.1); }
+.payment-option i:first-child { font-size: 1.5rem; color: var(--text-medium); width: 30px; }
+.payment-option .fa-check-circle { margin-left: auto; color: var(--primary-color); opacity: 0; }
+.payment-option.active .fa-check-circle { opacity: 1; }
+.payment-option.disabled { cursor: not-allowed; opacity: 0.5; }
+.payment-option.disabled:hover { border-color: #333; }
+#confirm-purchase-btn { margin-top: 20px; }
+#confirm-purchase-btn .fa-spinner { margin-right: 8px; }
+
+.booking-success-container {
+    text-align: center;
+    padding: 80px 20px;
+    background-color: var(--card-bg);
+    border-radius: var(--border-radius);
+}
+.booking-success-container .fa-check-circle { font-size: 5rem; color: #28a745; margin-bottom: 20px; }
+.booking-success-container h2 { font-size: 2.5rem; margin-bottom: 15px; }
+.booking-success-container p { font-size: 1.1rem; color: var(--text-medium); margin-bottom: 25px; }
+.booking-success-container .btn { margin-top: 20px; }
+
+.loader-container { min-height: 200px; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+.loader { width: 40px; height: 40px; border: 4px solid #333; border-top-color: var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; }
+.error-message { text-align: center; color: #e74c3c; font-size: 1.1rem; }
+.payment-option input[type="radio"] {
+    display: none; /* Ẩn radio button mặc định */
+}
+
+.payment-option.active {
+    border-color: var(--primary-color);
+    background-color: rgba(231, 31, 102, 0.1);
+}
+
+.payment-option.active .fa-check-circle {
+    opacity: 1;
+}
+
+.booking-success-container .success-icon {
+    font-size: 5rem;
+    color: #28a745;
+    margin-bottom: 20px;
+}
+.booking-success-container .error-icon {
+    font-size: 5rem;
+    color: #e74c3c;
+    margin-bottom: 20px;
+}

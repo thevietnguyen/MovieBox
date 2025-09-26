@@ -10,9 +10,17 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
         format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  data:
+    redis:
+      port: 6379
+      host: localhost
 
 jwt:
-  secret: MOVEEKSECRETKEYMOVEEKSECRETKEYMOVEEK123456789
+  secret: OAPUuOMnDWsXr62Rf1VFDYFa3Ndobfp5VP7HPrPFet8=
   expiration: 86400000
 
 logging:
@@ -23,3 +31,30 @@ logging:
 
 file:
   upload-dir: ./uploads
+
+
+app:
+  seat:
+    hold:
+      ttl-ms: ${SEAT_HOLD_TTL_MS:180000}
+    pending:
+      ttl-ms: ${SEAT_PENDING_TTL_MS:600000}
+  booking:
+    cleanup:
+      grace-ms: 120000
+      batch-size: 200
+      cron: "0 */2 * * * *"
+#      cron: "*/10 * * * * *"
+zalopay:
+  app-id: 2554
+  key1: sdngKKJmqEMzvh5QQcdD2A9XBSKUNaYn
+  key2: trMrHtvjo6myautxDUiAcYsVtaeQ8nhf
+  endpoint: https://sb-openapi.zalopay.vn/v2/create
+  callback-url: http://localhost:8080/api/public/payment/zalopay-callback
+
+vnpay:
+  tmn-code: "SXL07HEC"
+  hash-secret: "7SPKVVCUDNAW3N8Y8ZRO2CZJHJK4IV6E"
+  url: "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
+#  return-url: "http://127.0.0.1:5501/pages/booking-result.html"
+  return-url: "http://localhost:8080/api/public/payment/vnpay-return"

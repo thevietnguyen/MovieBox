@@ -6,18 +6,23 @@
     </a>
 
     <ul class="nav-links">
-      <li><a href="/index.html">Trang Chủ</a></li>
+      <!-- <li><a href="/index.html">Trang Chủ</a></li>
       <li><a href="../pages/movies.html">Phim</a></li>
       <li><a href="../pages/schedules.html">Lịch Chiếu</a></li>
       <li><a href="../pages/cinemas.html">Rạp Phim</a></li>
-      <li><a href="../pages/news.html">Tin Tức</a></li>
+      <li><a href="../pages/news.html">Tin Tức</a></li> -->
+      <li><a href="{BASE_URL}/index.html">Trang Chủ</a></li>
+      <li><a href="{BASE_URL}/pages/movies.html">Phim</a></li>
+      <li><a href="{BASE_URL}/pages/schedules.html">Lịch Chiếu</a></li>
+      <li><a href="{BASE_URL}/pages/cinemas.html">Rạp Phim</a></li>
+      <li><a href="{BASE_URL}/pages/news.html">Tin Tức</a></li>
     </ul>
 
     <div class="nav-actions">
-      <div class="search-bar">
-        <input type="text" placeholder="Tìm kiếm phim..." />
-        <i class="fas fa-search"></i>
-      </div>
+<!--      <div class="search-bar">-->
+<!--        <input type="text" placeholder="Tìm kiếm phim..." />-->
+<!--        <i class="fas fa-search"></i>-->
+<!--      </div>-->
 
       <div id="auth-actions-logged-out" class="auth-actions">
         <a href="#" class="user-icon-link js-open-popup" data-popup-target="#login-popup">
@@ -43,15 +48,15 @@
           <div class="dropdown-header">
             <strong>Tài khoản của tôi</strong>
           </div>
-          <a href="../pages/profile.html" class="dropdown-item" id="profile-link">
+          <a href="{BASE_URL}/pages/profile.html" class="dropdown-item" id="profile-link">
             <i class="fas fa-user-edit"></i>
             <span>Thông tin cá nhân</span>
           </a>
-          <a href="/account/history.html" class="dropdown-item">
+          <a href="{BASE_URL}/pages/profile.html#history-content" class="dropdown-item">
             <i class="fas fa-history"></i>
             <span>Lịch sử đặt vé</span>
           </a>
-          <a href="../pages/profile.html#password-content" class="dropdown-item">
+          <a href="{BASE_URL}/pages/profile.html#password-content" class="dropdown-item">
             <i class="fas fa-key"></i>
             <span>Đổi mật khẩu</span>
           </a>

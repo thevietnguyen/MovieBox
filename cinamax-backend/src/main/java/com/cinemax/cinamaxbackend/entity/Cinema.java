@@ -30,6 +30,9 @@ public class Cinema {
 
     @NotBlank @Size(max = 100)
     private String city;
+    @Min(0)
+    @Column(name = "max_rooms", nullable = false)
+    private Integer maxRooms = 0;
 
     @OneToMany(mappedBy = "cinema", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference

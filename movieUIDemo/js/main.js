@@ -1,3 +1,24 @@
+function normalizeBaseURL() {
+    const currentPath = window.location.pathname;
+    let baseURL = '.';
+    if (currentPath.includes('/pages/')) {
+        baseURL = '..';
+    }
+    document.querySelectorAll('a[href*="{BASE_URL}"]').forEach(link => {
+        const originalHref = link.getAttribute('href');
+        link.setAttribute('href', originalHref.replace('{BASE_URL}', baseURL));
+    });
+}
+
+function getBasePath() {
+    // Nếu URL hiện tại chứa '/pages/', chúng ta đang ở trong một thư mục con.
+    if (window.location.pathname.includes('/pages/')) {
+        return '..'; // Cần đi ngược lên một cấp
+    }
+    // Nếu không, chúng ta đang ở thư mục gốc.
+    return '.';
+}
+
 document.addEventListener("DOMContentLoaded", function () {
     const authApi = {
         register: (registerData, callbacks) => {
@@ -16,6 +37,14 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     };
 
+    function normalizeAllBaseUrls() {
+        const basePath = window.getBasePath(); // Gọi hàm global
+        document.querySelectorAll('[href*="{BASE_URL}"], [src*="{BASE_URL}"]').forEach(el => {
+            const attribute = el.hasAttribute('href') ? 'href' : 'src';
+            const originalValue = el.getAttribute(attribute);
+            el.setAttribute(attribute, originalValue.replace('{BASE_URL}', basePath));
+        });
+    }
 
     function updateHeaderUI(isLoggedIn, userData = null) {
         const loggedOutView = document.getElementById('auth-actions-logged-out');
@@ -49,7 +78,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function initializeAuthForms() {
-        //  form Đăng Ký
         const registerForm = document.getElementById("register-form");
         if (registerForm) {
             registerForm.addEventListener("submit", function (e) {
@@ -63,13 +91,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 };
                 authApi.register(payload, {
                     success: (response) => {
-                        // alert("Đăng ký thành công! Vui lòng đăng nhập.");
-                        // lib.showNotify({
-                        //     type: 'success',
-                        //     title: 'Đăng Ký Thành Công',
-                        //     message: 'Tài khoản của bạn đã được tạo. Vui lòng đăng nhập để tiếp tục.'
-                        // });
-                        // openLoginPopup();
+                        lib.showNotify({
+                            type: 'success',
+                            title: 'Đăng Ký Thành Công',
+                            message: 'Tài khoản của bạn đã được tạo. Vui lòng đăng nhập để tiếp tục.'
+                        });
+                        openLoginPopup();
                         closeAllPopups();
 
 
@@ -99,7 +126,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     },
                     error: (error) => {
                         console.error("Lỗi đăng ký:", error);
-                        // alert(`Lỗi đăng ký: ${error.message || 'Vui lòng thử lại.'}`);
                         lib.showNotify({
                             type: 'error',
                             title: 'Đăng Ký Thất Bại',
@@ -126,15 +152,24 @@ document.addEventListener("DOMContentLoaded", function () {
                                 role: data.user.role,
                                 email: data.user.email
                             };
+                            // 1. Lưu token cho trang USER
                             localStorage.setItem("jwtToken", data.token);
                             localStorage.setItem("userData", JSON.stringify(userData));
+
                             updateHeaderUI(true, userData);
                             closeAllPopups();
-                            if (userData.role?.toUpperCase() === "ADMIN") {
-                                window.open('/admin/index.html', '_blank');
+
+                            if (userData.role?.toUpperCase() === "ADMIN" || userData.role?.toUpperCase() === "STAFF") {
+                                // === THÊM VÀO ĐÂY ===
+                                // 2. Đồng thời lưu token cho trang ADMIN để tab mới có thể đọc được
+                                localStorage.setItem("adminJwtToken", data.token);
+                                localStorage.setItem("adminUserData", JSON.stringify(userData));
+                                // ======================
+
+                                const basePath = getBasePath();
+                                window.open(`${basePath}/admin/index.html`, '_blank');
                             }
                         } else {
-                            // alert(`Đăng nhập thất bại: Phản hồi từ server không hợp lệ.`);
                             lib.showNotify({
                                 type: 'error',
                                 title: 'Đăng Nhập Thất Bại',
@@ -144,7 +179,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     },
                     error: (error) => {
                         console.error("Lỗi đăng nhập:", error);
-                        // alert(`Đăng nhập thất bại: ${error.message || 'Sai thông tin đăng nhập.'}`);
                         lib.showNotify({
                             type: 'error',
                             title: 'Đăng Nhập Thất Bại',
@@ -167,14 +201,25 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (targetId === '#login-popup') openLoginPopup();
             });
         });
+
+        document.body.addEventListener('click', function (e) {
+            if (e.target.matches('.close-popup, .close-modal-btn')) {
+                const popupToClose = e.target.closest('.popup-overlay, .modal-overlay');
+                if (popupToClose) {
+                    popupToClose.classList.remove('show', 'active');
+                }
+            }
+            if (e.target.matches('.popup-overlay, .modal-overlay')) {
+                if (e.target.id !== 'notify-popup') {
+                    e.target.classList.remove('show', 'active');
+                }
+            }
+        });
+
+
         document.getElementById('switch-to-register').addEventListener('click', openRegisterPopup);
         document.getElementById('switch-to-login').addEventListener('click', openLoginPopup);
         document.querySelectorAll('.close-popup').forEach(button => button.addEventListener('click', closeAllPopups));
-        // document.querySelectorAll('.popup-overlay').forEach(overlay => {
-        //     overlay.addEventListener('click', (e) => {
-        //         if (e.target === overlay) closeAllPopups();
-        //     });
-        // });
         document.querySelectorAll('.popup-overlay:not(#notify-popup)').forEach(overlay => {
             overlay.addEventListener('click', (e) => {
                 if (e.target === overlay) closeAllPopups();
@@ -260,14 +305,22 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function initializeStorageListener() {
-    window.addEventListener('storage', function(event) {
-        console.log('Storage changed in another tab:', event.key);
-        if (event.key === 'jwtToken' || event.key === 'userData') {
-            checkLoginStatus();
-        }
-    });
-}
+        window.addEventListener('storage', function (event) {
+            console.log('Storage changed in another tab:', event.key);
+            if (event.key === 'jwtToken' || event.key === 'userData') {
+                checkLoginStatus();
+            }
+        });
+    }
 
+    window.getBasePath = function() {
+        const { origin, pathname, port } = window.location;
+        const parts = pathname.split('/').filter(Boolean);
+        if (port === '63342' && parts.length > 0) {
+            return `/${parts[0]}`; // => /movieUIDemo
+        }
+        return ''; // => Gốc là /
+    };
 
 
     const headerPlaceholder = document.getElementById('header-placeholder');
@@ -287,6 +340,7 @@ document.addEventListener("DOMContentLoaded", function () {
             initializeUserMenu();
             initializeNotifyPopupLogic();
             initializeStorageListener();
+            normalizeBaseURL();
 
             const currentPage = window.location.pathname.split('/').pop();
             if (currentPage === '' || currentPage === 'index.html') {

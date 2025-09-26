@@ -10,7 +10,9 @@ public interface ShowtimeMapper {
 
     // **SỬA LẠI CÁC MAPPING Ở ĐÂY**
     @Mapping(source = "movie.id", target = "movieId")
-    @Mapping(source = "movie.title", target = "movieTitle") // Lấy title từ movie
+    @Mapping(source = "movie.title", target = "movieTitle")
+    @Mapping(source = "movie.posterUrl", target = "moviePosterUrl") // <-- THÊM DÒNG NÀY
+    @Mapping(source = "movie.durationInMinutes", target = "movieDuration")// Lấy title từ movie
     @Mapping(source = "room.id", target = "roomId")
     @Mapping(source = "room.name", target = "roomName")     // Lấy name từ room
     @Mapping(source = "room.cinema.name", target = "cinemaName")

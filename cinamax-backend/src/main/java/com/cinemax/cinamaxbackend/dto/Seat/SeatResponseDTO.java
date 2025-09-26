@@ -1,6 +1,6 @@
 package com.cinemax.cinamaxbackend.dto.Seat;
 
-import lombok.Data;
+
 
 public record SeatResponseDTO(
         Long id,

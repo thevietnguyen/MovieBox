@@ -218,3 +218,54 @@
         flex-basis: auto; /* Reset flex-basis */
     }
 }
+
+.modal-content.extra-large-modal { max-width: 900px; }
+.seat-map-legend { display: flex; gap: 20px; justify-content: center; margin-bottom: 20px; }
+.seat-map-legend span { display: flex; align-items: center; gap: 8px; }
+.seat-legend { width: 20px; height: 20px; border-radius: 4px; }
+.seat-legend.available { background-color: #e0e0e0; }
+.seat-legend.selected { background-color: var(--primary-color); }
+.seat-legend.held { background-color: #f39c12; }
+.seat-legend.booked { background-color: #6c757d; }
+.screen-bar { text-align: center; font-weight: 600; color: white; margin: 20px auto 30px; padding: 10px; background-color: #333; border-radius: 4px; width: 80%; }
+.seat-grid {
+    display: flex; /* Dùng flexbox để tạo các hàng */
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+/* CLASS MỚI cho từng hàng ghế */
+.seat-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* CLASS MỚI cho nhãn hàng (A, B, C...) */
+.seat-row-label {
+    width: 25px;
+    font-weight: 600;
+    color: var(--text-medium);
+    text-align: center;
+}
+
+/* CLASS MỚI cho các ô trống không có ghế */
+.seat-grid-item-empty {
+    width: 35px;
+    height: 30px;
+}
+.seat-grid-item { width: 35px; height: 30px; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.seat-grid-item:hover:not(.booked) { transform: scale(1.1); }
+.seat-grid-item.available { background-color: #e0e0e0; color: #555; }
+.seat-grid-item.selected { background-color: var(--primary-color); color: #fff; }
+.seat-grid-item.booked { background-color: #6c757d; color: #fff; cursor: not-allowed; }
+.seat-grid-aisle { grid-column: 7 / span 2; }
+.booking-summary { justify-content: space-between; align-items: center; width: 100%; }
+
+.seat-grid-item.held {
+    background-color: #f39c12; /* Vàng cam */
+    color: #fff;
+    cursor: not-allowed;
+    border-color: #e67e22;
+}

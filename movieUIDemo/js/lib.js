@@ -1,6 +1,8 @@
-// File: js/lib.js (Phiên bản cuối cùng cho User)
+const BACKEND_ORIGIN = "http://localhost:8080";
 
-const API_BASE_URL = "http://localhost:8080/api";
+// Định nghĩa các URL khác dựa trên biến gốc
+const API_BASE_URL = `${BACKEND_ORIGIN}/api`;
+const WEBSOCKET_URL = `${BACKEND_ORIGIN}/ws`;
 var lib = new lib();
 
 function lib() {
@@ -32,28 +34,20 @@ function lib() {
         });
     }
 
-    // Public methods
     this.get = (option) => apiCall('GET', option);
     this.post = (option) => apiCall('POST', option);
     this.put = (option) => apiCall('PUT', option);
     this.patch = (option) => apiCall('PATCH', option);
     this.delete = (option) => apiCall('DELETE', option);
-
-
     this.showNotify = function (options) {
         const popup = document.getElementById('notify-popup');
         if (!popup) return;
-
         const titleEl = popup.querySelector('#notify-title');
         const messageEl = popup.querySelector('#notify-message');
         const iconContainerEl = popup.querySelector('.notify-icon');
-
-        // 1. Cập nhật nội dung
         titleEl.textContent = options.title || 'Thông báo';
         messageEl.textContent = options.message || '';
-
-        // 2. Cập nhật icon và màu sắc
-        iconContainerEl.className = 'notify-icon'; // Reset class
+        iconContainerEl.className = 'notify-icon'; 
         let iconHtml = '';
         switch (options.type) {
             case 'success':
@@ -72,8 +66,6 @@ function lib() {
                 iconHtml = '<i class="fas fa-info-circle"></i>';
         }
         iconContainerEl.innerHTML = iconHtml;
-
-        // 3. Hiển thị popup
         popup.classList.add('active');
     };
 }

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác Nhận Đặt Vé - MovieBox</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/booking.css">
+    <link rel="stylesheet" href="../css/font.css">
+    <link rel="stylesheet" href="../libs/fontawesome-free-7.0.0-web/css/all.min.css">
+</head>
+
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="container">
+        <section class="page-header-simple">
+            <h1>Xác Nhận Đặt Vé</h1>
+            <p>Vui lòng kiểm tra lại thông tin trước khi hoàn tất.</p>
+        </section>
+
+        <section class="booking-confirmation-section">
+            <div id="booking-details-container" class="booking-details">
+                <!-- Nội dung chi tiết sẽ được JS chèn vào đây -->
+                <div class="loader-container">
+                    <div class="loader"></div>
+                </div>
+            </div>
+
+            <aside class="payment-method">
+                <h4>Phương thức thanh toán</h4>
+                <form id="payment-form">
+<!--                    <label class="payment-option active">-->
+<!--                        <input type="radio" name="payment-method" value="PAY_AT_COUNTER" checked>-->
+<!--                        <i class="fas fa-store-alt"></i>-->
+<!--                        <span>Thanh toán tại quầy</span>-->
+<!--                        <i class="fas fa-check-circle"></i>-->
+<!--                    </label>-->
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment-method" value="ONLINE_ZALOPAY">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Thanh toán ZaloPay</span>
+                        <i class="fas fa-check-circle"></i>
+                    </label>
+
+                    <label class="payment-option active">
+                        <input type="radio" name="payment-method" value="ONLINE_VNPAY" checked>
+                        <i class="fas fa-credit-card"></i>
+                        <span>Thanh toán VNPAY</span>
+                        <i class="fas fa-check-circle"></i>
+                    </label>
+                </form>
+
+                <button id="confirm-purchase-btn" class="btn btn-primary btn-full-width" disabled>
+                    Xác nhận và Thanh toán
+                </button>
+            </aside>
+
+        </section>
+    </main>
+
+    <div id="footer-placeholder"></div>
+    <div id="notification-container"></div>
+
+    <script src="../js/dist/jquery-3.7.1.min.js"></script>
+    <script src="../js/lib.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/booking.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    <script>loadLayout();</script>
+</body>
+
+</html>

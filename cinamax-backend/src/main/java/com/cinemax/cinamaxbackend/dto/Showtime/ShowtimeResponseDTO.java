@@ -14,6 +14,8 @@ public class ShowtimeResponseDTO {
     private Long roomId;
     private String roomName;
     private String cinemaName;
+    private String moviePosterUrl;
+    private Integer movieDuration;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private BigDecimal price;

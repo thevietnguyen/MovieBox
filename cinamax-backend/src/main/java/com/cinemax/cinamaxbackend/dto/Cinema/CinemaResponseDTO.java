@@ -11,5 +11,6 @@ public class CinemaResponseDTO {
     private String name;
     private String address;
     private String city;
+    private Integer maxRooms;
     private List<RoomDTO> rooms;
 }

@@ -208,3 +208,136 @@
         justify-content: center;
     }
 }
+
+#booking-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem; /* Khoảng cách giữa các vé */
+}
+
+.booking-ticket {
+    display: flex;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.booking-ticket:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+
+.ticket-poster {
+    flex-shrink: 0;
+    width: 120px; /* Chiều rộng cố định cho poster */
+}
+
+.ticket-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.ticket-details {
+    flex-grow: 1;
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.ticket-movie-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0 0 0.75rem 0;
+    color: var(--primary-color);
+}
+
+.ticket-info {
+    font-size: 0.9rem;
+    color: #555;
+    margin: 0 0 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ticket-info i {
+    color: #888;
+    width: 16px;
+    text-align: center;
+}
+
+.ticket-footer {
+    margin-top: auto; /* Đẩy footer xuống cuối card */
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.ticket-price {
+    font-weight: 600;
+    color: var(--secondary-color);
+}
+
+.ticket-booking-date {
+    color: #777;
+    font-size: 0.8rem;
+}
+
+.ticket-status {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #fff;
+    text-transform: uppercase;
+}
+
+.ticket-status.status-paid {
+    background-color: #28a745; /* Màu xanh lá */
+}
+
+.ticket-status.status-cancelled {
+    background-color: #dc3545; /* Màu đỏ */
+}
+
+.ticket-status.status-unpaid {
+    background: #fff7e6;
+    color: #b26a00;
+    border: 1px solid #ffd591;
+}
+.repay-actions { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+.ticket-qr-link {
+    position: absolute;
+    bottom: 10px;
+    right: 15px;
+    font-size: 1.5rem;
+    color: #555;
+    transition: color 0.2s;
+}
+.ticket-qr-link:hover {
+    color: var(--primary-color);
+}
+
+.no-history-message {
+    text-align: center;
+    padding: 2rem;
+    color: #777;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+}
+.no-history-message.error {
+    color: #dc3545;
+    background-color: #f8d7da;
+}

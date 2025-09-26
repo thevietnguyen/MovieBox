@@ -15,4 +15,5 @@ public interface CinemaService {
     List<CinemaResponseDTO> getAllCinemasWithRooms();
 
     CinemaResponseDTO getCinemaById(Long id);
+    List<CinemaResponseDTO> getAllPublicCinemas();
 }

@@ -14,4 +14,6 @@ import java.util.List;
 public interface MovieRepository extends JpaRepository<Movie, Long>, JpaSpecificationExecutor<Movie>{
     Page<Movie> findByStatus(MovieStatus status, Pageable pageable);
     Page<Movie> findByTitleContainingIgnoreCase(String title, Pageable pageable);
+
+    long countByStatus(MovieStatus status);
 }

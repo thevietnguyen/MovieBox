@@ -1,5 +1,6 @@
 package com.cinemax.cinamaxbackend.controller;
 
+import net.coobird.thumbnailator.Thumbnails;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/files")
+@RequestMapping("/api/admin/files")
 public class FileUploadController {
 
     @Value("${file.upload-dir}")
@@ -27,19 +28,46 @@ public class FileUploadController {
             return ResponseEntity.badRequest().body(Map.of("error", "Vui lòng chọn một file để tải lên."));
         }
 
+//        try {
+//            File directory = new File(uploadDir);
+//            if (!directory.exists()) {
+//                directory.mkdirs();
+//            }
+//            String originalFileName = file.getOriginalFilename();
+//            String fileExtension = "";
+//            if (originalFileName != null && originalFileName.contains(".")) {
+//                fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
+//            }
+//            String uniqueFileName = UUID.randomUUID().toString() + fileExtension;
+//            Path filePath = Paths.get(uploadDir + File.separator + uniqueFileName);
+//            Files.copy(file.getInputStream(), filePath);
+//            String fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath()
+//                    .path("/uploads/")
+//                    .path(uniqueFileName)
+//                    .toUriString();
+//            return ResponseEntity.ok(Map.of("url", fileDownloadUri));
+//
+//        } catch (IOException e) {
+//            return ResponseEntity.status(500).body(Map.of("error", "Không thể lưu file. Lỗi: " + e.getMessage()));
+//        }
+
         try {
             File directory = new File(uploadDir);
             if (!directory.exists()) {
                 directory.mkdirs();
             }
-            String originalFileName = file.getOriginalFilename();
-            String fileExtension = "";
-            if (originalFileName != null && originalFileName.contains(".")) {
-                fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
-            }
-            String uniqueFileName = UUID.randomUUID().toString() + fileExtension;
+
+            // Luôn chuyển đổi sang .jpg để tối ưu dung lượng
+            String uniqueFileName = UUID.randomUUID().toString() + ".jpg";
             Path filePath = Paths.get(uploadDir + File.separator + uniqueFileName);
-            Files.copy(file.getInputStream(), filePath);
+
+            // === LOGIC TỐI ƯU HÓA ẢNH ===
+            Thumbnails.of(file.getInputStream())
+                    .size(1000, 1500) // Thay đổi kích thước tối đa (chiều rộng 1000px, chiều cao 1500px)
+                    .outputFormat("jpg")     // Chuyển đổi sang định dạng JPG
+                    .outputQuality(0.85)     // Chất lượng nén 85% (rất tốt)
+                    .toFile(filePath.toFile()); // Lưu file đã được nén
+
             String fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath()
                     .path("/uploads/")
                     .path(uniqueFileName)

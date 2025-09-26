@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/seats")
-@PreAuthorize("hasRole('ADMIN')")
 public class AdminSeatController {
 
     private final SeatService seatService;
@@ -22,18 +21,22 @@ public class AdminSeatController {
     }
 
     @GetMapping("/room/{roomId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<List<SeatResponseDTO>> listByRoom(@PathVariable Long roomId) {
         return ResponseEntity.ok(seatService.listByRoom(roomId));
     }
 
     @PostMapping("/create")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<SeatResponseDTO> create(@Valid @RequestBody SeatRequestDTO dto) {
         return ResponseEntity.ok(seatService.create(dto));
     }
 
     @DeleteMapping("/{id}/delete")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         seatService.delete(id);
         return ResponseEntity.noContent().build();
+
     }
 }

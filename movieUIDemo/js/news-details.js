@@ -1,10 +1,7 @@
-// js/news-details.js
-
 const newsDetailsApi = {
     getById: function(id, options) {
         lib.get({ url: `${API_BASE_URL}/news/${id}`, ...options });
     },
-    // THÊM 2 PHƯƠNG THỨC MỚI
     getCategories: function(options) {
         lib.get({ url: `${API_BASE_URL}/news/categories`, ...options });
     },
@@ -18,15 +15,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const categoryList = document.getElementById('category-list');
     const recentPostsList = document.getElementById('recent-posts-list');
     
-    let categoryMap = {}; // Lưu trữ map category để sử dụng
+    let categoryMap = {};
 
     // --- CÁC HÀM RENDER ---
 
     function renderNewsDetails(article) {
         document.title = `${article.title} - MovieBox`;
         const articleDate = new Date(article.createdAt).toLocaleDateString('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' });
-        
-        // Lấy displayName từ map
+    
         const categoryDisplayName = categoryMap[article.category] || article.category;
         
         const html = `
@@ -68,7 +64,6 @@ document.addEventListener('DOMContentLoaded', () => {
         
         categoryListEl.innerHTML = '';
         for (const [value, displayName] of Object.entries(categories)) {
-            // Link sẽ điều hướng người dùng về trang news.html, đã được lọc sẵn
             categoryListEl.innerHTML += `<li><a href="news.html?category=${value}">${displayName}</a></li>`;
         }
     }
@@ -83,10 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-
-    // --- HÀM TẢI DỮ LIỆU ---
     
-    // Tải dữ liệu cho sidebar
+    //sidebar
     function fetchSidebarData() {
         newsDetailsApi.getCategories({
             success: renderCategories,
@@ -111,8 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
     newsDetailsApi.getById(newsId, {
         success: (newsData) => {
             renderNewsDetails(newsData);
-            // Sau khi render bài viết chính, gọi các hàm render cho sidebar
-            // Điều này đảm bảo các element #category-list đã tồn tại
             fetchSidebarData(); 
         },
         error: (err) => {

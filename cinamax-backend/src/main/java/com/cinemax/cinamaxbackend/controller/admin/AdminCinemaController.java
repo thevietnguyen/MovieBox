@@ -18,38 +18,43 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/admin/cinemas")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+
 public class AdminCinemaController {
     private final CinemaService cinemaService;
 
     @PostMapping("/create")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CinemaResponseDTO> createCinema(@RequestBody CinemaRequestDTO requestDTO) {
         return new ResponseEntity<>(cinemaService.createCinema(requestDTO), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}/update")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CinemaResponseDTO> updateCinema(@PathVariable Long id, @RequestBody CinemaRequestDTO requestDTO) {
         return ResponseEntity.ok(cinemaService.updateCinema(id, requestDTO));
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public Page<CinemaResponseDTO> getCinemas(Pageable pageable, @RequestParam(required = false) String query) {
         return cinemaService.getAllCinemas(pageable, query);
     }
 
     @GetMapping("/with-rooms")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public List<CinemaResponseDTO> getCinemasWithRooms() {
         return cinemaService.getAllCinemasWithRooms();
     }
 
     @DeleteMapping("/{id}/delete")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteCinema(@PathVariable Long id) {
         cinemaService.deleteCinema(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<CinemaResponseDTO> getCinemaById(@PathVariable Long id) {
         return ResponseEntity.ok(cinemaService.getCinemaById(id));
     }

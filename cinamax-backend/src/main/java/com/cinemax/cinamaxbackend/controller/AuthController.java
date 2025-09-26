@@ -21,7 +21,6 @@ public class AuthController {
 
 
 
-
     @PostMapping("/register")
     public AuthResponse register(@RequestBody RegisterRequest request) {
 //        User user = User.builder()

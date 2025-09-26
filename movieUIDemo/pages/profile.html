@@ -104,7 +104,10 @@
                     <!-- 3. Tab Lịch sử đặt vé (ẩn mặc định) -->
                     <div id="history-content" class="content-block" style="display: none;">
                         <h3 class="content-title">Lịch sử đặt vé</h3>
-                        <p>Chức năng này đang được phát triển.</p>
+                        <div id="booking-history-list">
+                            <!-- Lịch sử đặt vé sẽ được render vào đây bằng JavaScript -->
+                            <p>Đang tải lịch sử đặt vé của bạn...</p>
+                        </div>
                     </div>
                 </section>
             </div>
@@ -115,8 +118,10 @@
 
     <script src="../js/dist/jquery-3.7.1.min.js"></script>
     <script src="../js/lib.js"></script>
-    <script src="../js/main.js"></script> 
+    <script src="../js/main.js"></script>
     <script src="../js/profile.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    <script>loadLayout();</script>
 </body>
 
 </html>

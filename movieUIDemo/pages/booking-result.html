@@ -1,0 +1,34 @@
+<!-- pages/booking-result.html (PHIÊN BẢN NÂNG CẤP) -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Kết Quả Giao Dịch - MovieBox</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/booking.css">
+    <link rel="stylesheet" href="../css/font.css">
+    <link rel="stylesheet" href="../libs/fontawesome-free-7.0.0-web/css/all.min.css">
+</head>
+<body>
+    <div id="header-placeholder"></div>
+    <main class="container">
+        <div id="result-container" class="booking-success-container">
+            <!-- Ban đầu chỉ hiển thị loader -->
+            <div class="loader-container">
+                <div class="loader"></div>
+                <p>Đang xác nhận giao dịch, vui lòng chờ...</p>
+            </div>
+        </div>
+    </main>
+    <div id="footer-placeholder"></div>
+    <div id="notification-container"></div>
+
+    <!-- Tải các script theo đúng thứ tự -->
+    <script src="../js/dist/jquery-3.7.1.min.js"></script>
+    <script src="../js/lib.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/booking-result.js"></script> <!-- SỬ DỤNG FILE JS MỚI -->
+    <script src="../js/layout-loader.js"></script>
+    <script>loadLayout();</script>
+</body>
+</html>

@@ -5,6 +5,7 @@ import com.cinemax.cinamaxbackend.dto.Movie.MovieResponseDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
 import java.util.Set;
 
 public interface MovieService {
@@ -15,5 +16,7 @@ public interface MovieService {
     Page<MovieResponseDTO> getAllMovies(Pageable pageable, String query);
 
     Page<MovieResponseDTO> getPublishedMovies(String status, Pageable pageable);
+    List<MovieResponseDTO> getMoviesForFilter();
 //    Page<MovieResponseDTO> searchMovies(String query, int page, int size);
+
 }

@@ -676,7 +676,7 @@ main > section:last-of-type {
     padding: 20px;
     align-items: flex-start;
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    height: 250px;
+    max-height: 500px;
 }
 
 .movie-card-horizontal img {
@@ -1418,6 +1418,24 @@ footer {
     transition: color 0.2s;
 }
 .close-modal-btn:hover { color: var(--primary-color); }
+.modal-content.notify .modal-footer .btn {
+    width: auto;
+    min-width: 0;
+    padding: 9px 28px; 
+    font-size: 0.95rem; 
+    font-weight: 600;
+    border: none;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: all 0.2s ease-out; 
+}
+
+.modal-content.notify .modal-footer .btn:hover {
+    background-color: var(--primary-color-darker);
+    color: #fff; 
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); 
+    transform: translateY(-2px); 
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+}
 .modal-body { padding: 20px; }
 .video-responsive-wrapper {
     position: relative; overflow: hidden;
@@ -1426,4 +1444,160 @@ footer {
 .video-responsive-wrapper iframe {
     position: absolute; top: 0; left: 0;
     width: 100%; height: 100%; border: 0;
+}
+
+
+
+.modal-content.large-modal {
+    max-width: 850px;
+}
+
+.booking-modal-body {
+    padding: 0;
+}
+
+.booking-modal-content {
+    display: flex;
+    min-height: 450px;
+}
+
+/* Cột filter bên trái */
+.booking-filters {
+    flex: 0 0 250px;
+    background-color: #111;
+    display: flex;
+    flex-direction: column;
+}
+
+.cinema-filter-list {
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.cinema-filter-item {
+    padding: 15px 20px;
+    cursor: pointer;
+    border-bottom: 1px solid #2a2a2a;
+    transition: background-color 0.2s ease;
+}
+
+.cinema-filter-item:hover {
+    background-color: #252525;
+}
+
+.cinema-filter-item.active {
+    background-color: var(--primary-color);
+    color: var(--text-light);
+}
+
+.cinema-filter-item h5 {
+    margin: 0 0 3px 0;
+    font-size: 1rem;
+    pointer-events: none;
+}
+
+.cinema-filter-item p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-medium);
+    pointer-events: none;
+}
+
+/* Thanh chọn ngày */
+.date-filter-picker {
+    display: flex;
+    overflow-x: auto;
+    background-color: #000;
+    padding: 10px;
+    border-top: 1px solid #2a2a2a;
+}
+.date-filter-picker::-webkit-scrollbar { height: 4px; }
+.date-filter-picker::-webkit-scrollbar-thumb { background-color: var(--primary-color); border-radius: 2px; }
+.date-filter-picker::-webkit-scrollbar-track { background-color: #222; }
+
+
+.date-filter-item {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    text-align: center;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.date-filter-item:hover {
+    background-color: #2a2a2a;
+}
+
+.date-filter-item.active {
+    border-color: var(--primary-color);
+}
+
+.date-filter-item .day {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.date-filter-item .date {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+
+/* Lưới suất chiếu bên phải */
+.showtimes-grid {
+    flex-grow: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.showtimes-grid .time-slot {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #333;
+    color: var(--text-light);
+    border-radius: 6px;
+    margin: 5px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.showtimes-grid .time-slot:hover {
+    background-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.no-showtimes-message {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    color: var(--text-medium);
+    font-size: 1.1rem;
+}
+
+/* Loader */
+.loader-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 450px;
+}
+
+.loader {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #333;
+    border-top: 5px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }

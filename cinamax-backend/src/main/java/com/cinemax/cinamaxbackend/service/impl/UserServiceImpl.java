@@ -20,6 +20,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.Optional;
+
 
 @Service
 @RequiredArgsConstructor
@@ -36,15 +38,38 @@ public class UserServiceImpl implements UserService {
         return userPage.map(userMapper::toDTO);
     }
 
+//    @Override
+//    public UserDTO getCurrentUserInfo() {
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        String email = authentication.getName();
+//
+//        User user = userRepository.findByEmail(email)
+//                .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng"));
+//
+//        return userMapper.toDTO(user);
+//    }
+
     @Override
     public UserDTO getCurrentUserInfo() {
+        User currentUser = getCurrentAuthenticatedUser();
+        return userMapper.toDTO(currentUser);
+    }
+
+    // Thêm implementation cho phương thức findByEmail
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+
+    @Override
+    public User getCurrentAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new RuntimeException("Lỗi xác thực: không có người dùng nào được xác thực.");
+        }
         String email = authentication.getName();
-
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng"));
-
-        return userMapper.toDTO(user);
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng với email: " + email));
     }
 
     @Override

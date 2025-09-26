@@ -7,7 +7,7 @@
   <title>MovieBox Dashboard</title>
   <link rel="stylesheet" href="./css/admin.css" />
   <link rel="stylesheet" href="./css/font.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="../libs/fontawesome-free-6.7.2-web/css/all.min.css">
   <!-- <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
     rel="stylesheet" /> -->
   <link rel="stylesheet" href="./css/quill.snow.css" />
@@ -42,8 +42,17 @@
             <a href="#manage-news" class="nav-link"><i class="fas fa-newspaper"></i><span>Quản lý Tin Tức</span></a>
           </li>
           <li>
+            <a href="#manage-bookings" class="nav-link">
+              <i class="fas fa-receipt"></i><span>Quản lý Đặt Vé</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sell-tickets" class="nav-link"><i class="fas fa-cash-register"></i><span>Bán Vé Tại Quầy</span></a>
+          </li>
+          <li>
             <a href="#settings" class="nav-link"><i class="fas fa-cog"></i><span>Cài Đặt</span></a>
           </li>
+
         </ul>
       </nav>
       <div class="sidebar-footer">
@@ -71,31 +80,31 @@
         <div id="dashboard" class="content-section">
           <div class="dashboard-stats">
             <div class="stat-card">
-              <i class="fas fa-ticket-alt"></i>
-              <div class="stat-info">
-                <h4>Vé bán (hôm nay)</h4>
-                <p>1,280</p>
-              </div>
+            <i class="fas fa-ticket-alt"></i>
+            <div class="stat-info">
+              <h4>Vé bán (hôm nay)</h4>
+              <p data-stat="ticketsSoldToday"></p>
+            </div>
             </div>
             <div class="stat-card">
               <i class="fas fa-dollar-sign"></i>
               <div class="stat-info">
                 <h4>Doanh thu (hôm nay)</h4>
-                <p>126,400,000đ</p>
+                <p data-stat="revenueToday"></p>
               </div>
             </div>
             <div class="stat-card">
               <i class="fas fa-user-plus"></i>
               <div class="stat-info">
                 <h4>Người dùng mới</h4>
-                <p>54</p>
+                <p data-stat="newUsersToday"></p>
               </div>
             </div>
             <div class="stat-card">
               <i class="fas fa-film"></i>
               <div class="stat-info">
                 <h4>Phim đang chiếu</h4>
-                <p>8</p>
+                <p data-stat="nowShowingMovies"></p>
               </div>
             </div>
           </div>
@@ -103,26 +112,14 @@
             <h3>Các suất chiếu gần đây</h3>
             <table class="content-table">
               <thead>
-                <tr>
-                  <th>Phim</th>
-                  <th>Rạp</th>
-                  <th>Giờ chiếu</th>
-                  <th>Số vé</th>
-                </tr>
+              <tr>
+                <th>Phim</th>
+                <th>Rạp</th>
+                <th>Giờ chiếu</th>
+                <th>Số vé</th>
+              </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td>Lật Mặt 7: Một Điều Ước</td>
-                  <td>MovieBox Hai Bà Trưng</td>
-                  <td>19:30</td>
-                  <td>120/150</td>
-                </tr>
-                <tr>
-                  <td>Gặp Lại Chị Bầu</td>
-                  <td>MovieBox Cầu Giấy</td>
-                  <td>20:00</td>
-                  <td>95/120</td>
-                </tr>
+              <tbody id="recent-showtimes-tbody">
               </tbody>
             </table>
           </div>
@@ -149,46 +146,8 @@
             </thead>
             <tbody>
               <tr>
-                <!-- <td>
-                  <img
-                    src="https://www.cgv.vn/media/catalog/product/cache/1/thumbnail/190x260/2e2b834f414c6843cfa5f59013b52c1d/l/a/lat_mat_7_-_poster_23.03.2024.jpg"
-                    class="table-poster" />
-                </td>
-                <td>Lật Mặt 7: Một Điều Ước</td>
-                <td>138 phút</td>
-                <td>Hành động, gia đình</td>
-                <td>
-                  <span class="status-tag now-showing">Đang chiếu</span>
-                </td>
-                <td>
-                  <button class="action-btn edit js-open-popup js-edit-button" data-popup-target="#movie-form-popup"
-                    data-id="1" data-title="Lật Mặt 7: Một Điều Ước" data-duration="138" data-status="now-showing"
-                    data-description="Hành trình cảm động của bà Hai và 5 người con...">
-                    <i class="fas fa-edit"></i></button>
-                  <button class="action-btn delete js-open-popup" data-popup-target="#delete-confirm-popup" data-id="1"
-                    data-item-name="Lật Mặt 7: Một Điều Ước">
-                    <i class="fas fa-trash"></i>
-                  </button>
-                </td> -->
               </tr>
               <tr>
-                <!-- <td>
-                  <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/w2ARwtc1zoh0pyfwmyhpZHwuXgK.jpg"
-                    class="table-poster" />
-                </td>
-                <td>The Marvels</td>
-                <td>105 phút</td>
-                <td>Hành động, phiêu lưu</td>
-                <td><span class="status-tag coming-soon">Sắp chiếu</span></td>
-                <td>
-                  <button class="action-btn edit js-open-popup js-edit-button" data-popup-target="#movie-form-popup"
-                    data-id="2" data-title="The Marvels" data-duration="105" data-status="coming-soon"
-                    data-description="Sức mạnh của họ bị hoán đổi, và họ phải hợp tác để cứu vũ trụ.">
-                    <i class="fas fa-edit"></i></button><button class="action-btn delete js-open-popup"
-                    data-popup-target="#delete-confirm-popup" data-id="2" data-item-name="The Marvels">
-                    <i class="fas fa-trash"></i>
-                  </button>
-                </td> -->
               </tr>
             </tbody>
           </table>
@@ -208,70 +167,34 @@
 
         <!-- ======================= Manage Schedules Section ======================= -->
         <div id="manage-schedules" class="content-section">
-          <div class="content-block">
-            <h3>Thêm Lịch Chiếu Mới</h3>
-            <form id="schedule-form" class="admin-form">
-              <div class="form-row">
-                <div class="form-group">
-                  <label>1. Chọn Rạp</label>
-                  <select id="schedule-cinema-select" name="cinema">
-                    <option value="">-- Vui lòng chọn rạp --</option>
-                    <!-- Dữ liệu rạp sẽ được JS tải vào đây -->
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>2. Chọn Phòng</label>
-                  <select id="schedule-room-select" name="room" disabled>
-                    <option value="">-- Chờ chọn rạp --</option>
-                    <!-- Dữ liệu phòng sẽ được JS tải vào đây -->
-                  </select>
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>3. Chọn Phim</label>
-                  <select id="schedule-movie-select" name="movie">
-                    <option value="">-- Vui lòng chọn phim --</option>
-                    <!-- Dữ liệu phim sẽ được JS tải vào đây -->
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>4. Giá vé (VNĐ)</label>
-                  <input type="number" name="price" placeholder="Ví dụ: 80000" required>
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>5. Ngày Chiếu</label>
-                  <input type="date" name="date" required />
-                </div>
-                <div class="form-group">
-                  <label>6. Giờ Bắt Đầu</label>
-                  <input type="time" name="time" step="300" required /> <!-- step="300" = 5 phút -->
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary">Tạo Lịch Chiếu</button>
-            </form>
-          </div>
-
-          <div class="content-block">
+          <div class="content-header">
             <h3 class="content-title">Lịch chiếu sắp tới</h3>
-            <table class="content-table">
-              <thead>
-                <tr>
-                  <th>Phim</th>
-                  <th>Rạp</th>
-                  <th>Phòng</th>
-                  <th>Thời gian bắt đầu</th>
-                  <th>Giá vé</th>
-                  <th>Hành động</th>
-                </tr>
-              </thead>
-              <tbody id="schedules-list">
-                <!-- Lịch chiếu sẽ được JS chèn vào đây -->
-              </tbody>
-            </table>
+            <div class="header-filters">
+              <select id="schedule-view-filter" class="admin-form-select">
+                <option value="UPCOMING" selected>Suất chiếu sắp tới</option>
+                <option value="ALL">Tất cả suất chiếu</option>
+              </select>
+            </div>
+            <button class="btn btn-primary js-open-popup js-add-button" data-popup-target="#schedule-form-popup">
+              <i class="fas fa-plus"></i> Thêm Lịch Chiếu
+            </button>
           </div>
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>Phim</th>
+                <th>Rạp</th>
+                <th>Phòng</th>
+                <th>Thời gian bắt đầu</th>
+                <th>Giá vé</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="schedules-list">
+              <!-- Lịch chiếu sẽ được JS chèn vào đây -->
+            </tbody>
+          </table>
         </div>
 
         <!-- ======================= Manage Cinemas Section ======================= -->
@@ -314,7 +237,7 @@
                 <td>TP. HCM</td>
                 <td>10</td>
                 <td>
-                  <button class="action-btn edit js-open-popup js-edit-button" data-popup-target="#cinema-form-popup"
+                  <button class="action-btn edit js-open-popup js-edit-button" data-popup-target="#cinema-form-popup" 
                     data-id="2" data-name="MovieBox Quận 1" data-address="789 Đồng Khởi" data-city="hcm"
                     data-rooms="10">
                     <i class="fas fa-edit"></i></button><button class="action-btn delete js-open-popup"
@@ -381,6 +304,80 @@
               </tr>
             </tbody>
           </table>
+        </div>
+        <!-- ======================= Manage Bookings Section ======================= -->
+        <div id="manage-bookings" class="content-section">
+          <div class="content-header">
+            <h3 class="content-title">Danh sách Đặt vé</h3>
+          </div>
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>Mã ĐV</th>
+                <th>Khách hàng</th>
+                <th>Phim</th>
+                <th>Suất chiếu</th>
+                <th>Tổng tiền</th>
+                <th>Ngày đặt</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-list-tbody">
+              <!-- Dữ liệu đặt vé sẽ được JS chèn vào đây -->
+            </tbody>
+          </table>
+        </div>
+        <div id="sell-tickets" class="content-section">
+          <div id="booking-flow-container" class="booking-flow-container">
+
+            <!-- Bước 1: Chọn Phim & Suất chiếu -->
+            <div class="booking-step active" id="step1-select-showtime">
+              <div class="content-header">
+                <h3>Bước 1: Chọn Suất Chiếu</h3>
+              </div>
+              <div class="form-row" style="padding: 20px; background-color: #f8f9fa; border-radius: 8px;">
+                <div class="form-group">
+                  <label for="booking-date-picker">Chọn ngày</label>
+                  <input type="date" id="booking-date-picker">
+                </div>
+                <div class="form-group">
+                  <label for="booking-movie-filter">Lọc theo phim</label>
+                  <select id="booking-movie-filter"></select>
+                </div>
+                <div class="form-group">
+                  <label for="booking-cinema-filter">Lọc theo rạp</label>
+                  <select id="booking-cinema-filter"></select>
+                </div>
+              </div>
+              <div id="booking-showtimes-list" class="showtimes-grid-admin">
+                <p class="placeholder-text">Vui lòng chọn ngày để xem suất chiếu.</p>
+              </div>
+            </div>
+
+            <!-- Bước 2: Chọn Ghế -->
+            <div class="booking-step" id="step2-select-seat" style="display: none;">
+              <div class="content-header">
+                <h3 id="selected-showtime-info">Bước 2: Chọn Ghế</h3>
+                <button id="back-to-step1-btn" class="btn btn-secondary btn-small"><i class="fas fa-arrow-left"></i> Quay Lại</button>
+              </div>
+              <div class="seat-map-legend" style="border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+                <span><div class="seat-legend available"></div> Ghế trống</span>
+                <span><div class="seat-legend selected"></div> Đang chọn</span>
+                <span><div class="seat-legend held"></div> Đang được giữ</span>
+                <span><div class="seat-legend booked"></div> Đã đặt</span>
+              </div>
+              <div class="screen-bar">MÀN HÌNH CHIẾU</div>
+              <div id="booking-seat-map" class="seat-grid-booking">
+                <!-- Sơ đồ ghế sẽ được JS vẽ vào đây -->
+              </div>
+              <div id="booking-summary-bar" class="booking-summary-bar">
+                <div>Ghế đã chọn: <strong id="booking-selected-seats"></strong></div>
+                <div>Tổng tiền: <strong id="booking-total-price">0 VNĐ</strong></div>
+                <button id="confirm-counter-booking-btn" class="btn btn-primary" disabled>Xác Nhận & In Vé</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- ======================= Settings Section ======================= -->
@@ -503,14 +500,13 @@
   </div>
   <!-- ======================= POPUP TIN TỨC (ĐÃ NÂNG CẤP) ======================= -->
   <div id="news-form-popup" class="modal-overlay">
-    <div class="modal-content large"> <!-- Thêm class 'large' để popup rộng hơn -->
+    <div class="modal-content large">
       <header class="modal-header">
         <h3 class="modal-title">Viết Bài Mới</h3>
         <button class="close-modal-btn">×</button>
       </header>
       <div class="modal-body">
         <form class="admin-form">
-          <!-- Các trường title, category, status giữ nguyên -->
           <div class="form-group">
             <label>Tiêu Đề Bài Viết</label>
             <input type="text" placeholder="Nhập tiêu đề..." name="title" />
@@ -547,14 +543,11 @@
           <div class="form-group">
             <div class="content-editor-header">
               <label>Nội Dung</label>
-              <!-- Nút để tải file DOCX -->
               <button type="button" id="import-docx-btn" class="btn btn-secondary btn-small">
                 <i class="fas fa-file-word"></i> Nhập từ file .docx
               </button>
-              <!-- Input file ẩn cho DOCX -->
               <input type="file" id="docx-file-input" accept=".docx" style="display: none;">
             </div>
-            <!-- Textarea sẽ được TinyMCE thay thế -->
             <div id="news-content-editor"></div>
           </div>
         </form>
@@ -568,41 +561,64 @@
   <div id="schedule-form-popup" class="modal-overlay">
     <div class="modal-content">
       <header class="modal-header">
-        <h3 class="modal-title">Sửa Lịch Chiếu</h3>
+        <h3 class="modal-title">Thêm Lịch Chiếu Mới</h3>
         <button class="close-modal-btn">×</button>
       </header>
       <div class="modal-body">
-        <form class="admin-form">
+        <form id="popup-schedule-form" class="admin-form">
           <div class="form-row">
             <div class="form-group">
-              <label>Phim</label><select name="movie">
-                <option value="lat-mat-7">Lật Mặt 7: Một Điều Ước</option>
-                <option value="gap-lai-chi-bau">Gặp Lại Chị Bầu</option>
+              <label>1. Chọn Rạp</label>
+              <select id="popup-schedule-cinema-select" name="cinema" required>
+                <option value="">-- Vui lòng chọn rạp --</option>
               </select>
             </div>
             <div class="form-group">
-              <label>Rạp</label><select name="cinema">
-                <option value="hbt">MovieBox Hai Bà Trưng</option>
-                <option value="cg">MovieBox Cầu Giấy</option>
+              <label>2. Chọn Phòng</label>
+              <select id="popup-schedule-room-select" name="room" disabled required>
+                <option value="">-- Chờ chọn rạp --</option>
               </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>3. Chọn Phim</label>
+            <select id="popup-schedule-movie-select" name="movie" required>
+              <option value="">-- Vui lòng chọn phim --</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>4. Ngày Chiếu</label>
+              <input type="date" name="date" required />
+            </div>
+            <div class="form-group">
+              <label>5. Giờ Bắt Đầu</label>
+              <input type="time" name="time" step="300" required />
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label>Ngày Chiếu</label><input type="date" name="date" />
+              <label>6. Giá vé (VNĐ)</label>
+              <input type="number" name="price" placeholder="Ví dụ: 80000" required>
             </div>
+            <!-- === TRƯỜNG TRẠNG THÁI MỚI === -->
             <div class="form-group">
-              <label>Giờ Chiếu</label><input type="time" name="time" />
+              <label>7. Trạng thái</label>
+              <select name="status">
+                <option value="SCHEDULED">Đã lên lịch</option>
+                <option value="CANCELLED">Đã hủy</option>
+              </select>
             </div>
           </div>
         </form>
       </div>
       <footer class="modal-footer">
-        <button class="btn btn-secondary close-modal-btn">Hủy</button><button class="btn btn-primary">Lưu Lịch
-          Chiếu</button>
+        <button class="btn btn-secondary close-modal-btn">Hủy</button>
+        <button class="btn btn-primary" type="submit" form="popup-schedule-form">Lưu Lịch Chiếu</button>
       </footer>
     </div>
   </div>
+
   <div id="user-form-popup" class="modal-overlay">
     <div class="modal-content small">
       <header class="modal-header">
@@ -621,6 +637,7 @@
             <label>Vai trò</label><select name="role">
               <option value="user">USER</option>
               <option value="admin">ADMIN</option>
+              <option value="staff">STAFF</option>
             </select>
           </div>
         </form>
@@ -662,13 +679,75 @@
       </footer>
     </div>
   </div>
+  <!-- ======================= POPUP QUẢN LÝ GHẾ ======================= -->
+  <div id="seat-editor-popup" class="modal-overlay">
+    <div class="modal-content extra-large"> <!-- Rất rộng để chứa sơ đồ ghế -->
+      <header class="modal-header">
+        <h3 id="seat-editor-title">Quản lý Sơ đồ ghế</h3>
+        <button class="close-modal-btn">&times;</button>
+      </header>
+      <div class="modal-body">
+        <div class="seat-map-legend">
+          <span>
+            <div class="seat-icon-editor empty"></div> Ghế trống
+          </span>
+          <span>
+            <div class="seat-icon-editor exists"></div> Ghế đã có
+          </span>
+          <span>
+            <div class="seat-icon-editor to-add"></div> Ghế sẽ thêm
+          </span>
+          <span>
+            <div class="seat-icon-editor to-delete"></div> Ghế sẽ xóa
+          </span>
+        </div>
+        <div class="screen-bar">MÀN HÌNH CHIẾU</div>
+        <div id="seat-editor-grid" class="seat-editor-grid">
+          <!-- Sơ đồ ghế để chỉnh sửa sẽ được JS "vẽ" vào đây -->
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn btn-secondary close-modal-btn">Hủy</button>
+        <button id="save-seat-map-btn" class="btn btn-primary">Lưu Sơ đồ ghế</button>
+      </footer>
+    </div>
+  </div>
   <div id="notification-container"></div>
 
+  <script src="../js/dist/sockjs.min.js"></script>
+  <script src="../js/dist/stomp.umd.min.js"></script>
   <script src="../js/dist/quill.js"></script>
   <script src="../js/dist/mammoth.browser.min.js"></script>
   <script src="../js/dist/jquery-3.7.1.min.js"></script>
   <script src="./js/lib.js"></script>
   <script src="./js/admin.js"></script>
+  <script>
+    function normalizeAdminPaths() {
+      const contextPath = "/movieUIDemo"; // Đây là tên thư mục project của bạn
+
+      // Sửa các thẻ <link>
+      document.querySelectorAll('link[href^="/"]').forEach(link => {
+        const currentHref = link.getAttribute('href');
+        if (!currentHref.startsWith(contextPath)) {
+          link.setAttribute('href', contextPath + currentHref);
+        }
+      });
+
+      // Sửa các thẻ <script>
+      document.querySelectorAll('script[src^="/"]').forEach(script => {
+        const currentSrc = script.getAttribute('src');
+        if (!currentSrc.startsWith(contextPath)) {
+          script.setAttribute('src', contextPath + currentSrc);
+        }
+      });
+    }
+
+    // Kiểm tra xem trang có đang chạy trên server của IntelliJ không
+    if (window.location.href.includes('/movieUIDemo/')) {
+      // Chỉ chạy hàm sửa lỗi nếu cần thiết
+      normalizeAdminPaths();
+    }
+  </script>
 </body>
 
 </html>

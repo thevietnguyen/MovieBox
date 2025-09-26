@@ -42,7 +42,11 @@
 //     this.delete = (option) => apiCall('DELETE', option);
 // }
 
-const API_BASE_URL = "http://localhost:8080/api";
+const BACKEND_ORIGIN = "http://localhost:8080";
+
+// Định nghĩa các URL khác dựa trên biến gốc
+const API_BASE_URL = `${BACKEND_ORIGIN}/api`;
+const WEBSOCKET_URL = `${BACKEND_ORIGIN}/ws`;
 var lib = new lib();
 
 function lib() {
@@ -50,7 +54,7 @@ function lib() {
         if (option.before) {
             option.before();
         }
-        const token = localStorage.getItem('jwtToken');
+        const token = localStorage.getItem('adminJwtToken');
         $.ajax({
             type: method,
             contentType: "application/json",
@@ -65,12 +69,14 @@ function lib() {
                     option.success(response);
                 }
             },
+
             error: function(jqXHR) {
                 if (option.error) {
                     const errorData = jqXHR.responseJSON || { message: 'Lỗi không xác định.' };
                     option.error(errorData);
                 }
             },
+            
             complete: function() {
                 if (option.complete) {
                     option.complete();

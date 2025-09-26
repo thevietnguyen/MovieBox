@@ -90,4 +90,17 @@ public class CinemaServiceImpl implements CinemaService {
                 .orElseThrow(() -> new RuntimeException("Rạp phim không tồn tại với ID: " + id));
         return cinemaMapper.toResponseDTO(cinema);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CinemaResponseDTO> getAllPublicCinemas() {
+        // Phương thức findAll() trong repo của bạn đã có @EntityGraph
+        // để lấy sẵn danh sách rooms, điều này rất tốt cho hiệu năng.
+        List<Cinema> cinemas = cinemaRepository.findAll();
+
+        // Dùng mapper để chuyển đổi an toàn sang DTO và trả về
+        return cinemas.stream()
+                .map(cinemaMapper::toResponseDTO)
+                .collect(Collectors.toList());
+    }
 }
