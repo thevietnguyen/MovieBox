@@ -1,0 +1,22 @@
+# Java / Maven
+target/
+*.iml
+.idea/
+*.log
+
+# Spring uploads
+uploads/
+**/uploads/
+
+# Node/Front-end (nếu có dùng npm/yarn)
+node_modules/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets (đừng commit)
+.env
+*.env
