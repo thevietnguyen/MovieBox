@@ -76,7 +76,7 @@
     </section>
   </main>
   <div id="seat-selection-modal" class="modal-overlay">
-    <div class="modal-content extra-large-modal"> <!-- Class mới để popup rộng hơn -->
+    <div class="modal-content extra-large-modal">
       <header class="modal-header">
         <h3 id="seat-modal-title">Chọn ghế của bạn</h3>
         <button class="close-modal-btn">&times;</button>
@@ -98,7 +98,6 @@
         </div>
         <div class="screen-bar">MÀN HÌNH CHIẾU</div>
         <div id="seat-map-grid" class="seat-grid">
-          <!-- Sơ đồ ghế sẽ được JS vẽ vào đây -->
         </div>
       </div>
       <footer class="modal-footer booking-summary">
@@ -120,7 +119,6 @@
 
   <!-- Scripts -->
   <script>
-    // Tải Header và Footer
     fetch('header.html')
       .then(res => res.text())
       .then(data => {

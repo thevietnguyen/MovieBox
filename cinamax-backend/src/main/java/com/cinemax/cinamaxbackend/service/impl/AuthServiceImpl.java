@@ -11,6 +11,7 @@ import com.cinemax.cinamaxbackend.security.JwtUtil;
 import com.cinemax.cinamaxbackend.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -53,13 +54,13 @@ public class AuthServiceImpl implements AuthService {
     }
 
 
-    @Override // Thêm @Override
+    @Override
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("Tài khoản không tồn tại"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Mật khẩu không đúng");
+            throw new BadCredentialsException("Mật khẩu không đúng");
         }
 
         String token = jwtUtil.generateToken(user);
@@ -70,14 +71,14 @@ public class AuthServiceImpl implements AuthService {
         return response;
     }
 
-    // THÊM PHƯƠNG THỨC MỚI
+
     @Override
     public AuthResponse adminLogin(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("Tài khoản không tồn tại"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Mật khẩu không đúng");
+            throw new BadCredentialsException("Mật khẩu không đúng");
         }
 
         if (user.getRole() != Role.ADMIN && user.getRole() != Role.STAFF) {

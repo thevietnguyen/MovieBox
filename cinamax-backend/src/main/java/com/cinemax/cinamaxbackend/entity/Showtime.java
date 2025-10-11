@@ -54,6 +54,11 @@ public class Showtime {
     @Version
     private Long version;
 
-    public enum Status { SCHEDULED, CANCELLED }
+    public enum Status {
+        SCHEDULED,
+        IN_PROGRESS,
+        ENDED,
+        CANCELLED
+    }
 
 }

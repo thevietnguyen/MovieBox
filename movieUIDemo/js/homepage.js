@@ -75,8 +75,7 @@ function renderNowShowing(movies, container) {
                             <a href="/movieUIDemo/pages/schedules.html?movieId=${movie.id}" class="btn btn-primary">
                                 <i class="fas fa-ticket-alt"></i> Đặt Vé
                             </a>
-                            
-                            <!-- **SỬA LẠI:** Thêm class 'js-play-trailer' và data-movie-title -->
+                           
                             <button class="btn btn-secondary js-play-trailer" 
                                     data-trailer-url="${movie.trailerUrl || ''}" 
                                     data-movie-title="${movie.title}">

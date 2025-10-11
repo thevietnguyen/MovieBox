@@ -311,6 +311,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
+function localISODate() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+}
+
 function initializeAdminSession() {
     const userInfoSpan = document.querySelector(".user-info span");
     if (!userInfoSpan) return;
@@ -500,6 +506,8 @@ function setupPopupBehaviors() {
             const form = popup.querySelector('form');
             const movieId = popup.dataset.id;
             const mode = popup.dataset.mode;
+            let rd = (form.elements['releaseDate']?.value || '').trim();
+            if (!rd) rd = localISODate();
 
             const movieData = {
                 title: form.elements['title'].value,
@@ -508,7 +516,8 @@ function setupPopupBehaviors() {
                 genres: form.elements['genres'].value,
                 posterUrl: form.elements['posterUrl'].value,
                 trailerUrl: form.elements['trailerUrl'].value,
-                releaseDate: "2025-01-01",
+                // releaseDate: (form.elements['releaseDate']?.value || '').trim(),
+                releaseDate: rd,
                 status: form.elements['status'].value.toUpperCase().replace('-', '_')
             };
 
@@ -873,6 +882,9 @@ function handlePopupOpen(button) {
                 form.elements["description"].value = movieData.description || "";
                 form.elements["trailerUrl"].value = movieData.trailerUrl || "";
                 form.elements["status"].value = (movieData.status || "NOW_SHOWING").toLowerCase().replace('_', '-');
+                if (form.elements["releaseDate"]) {
+                    form.elements["releaseDate"].value = movieData.releaseDate || "";
+                }
 
                 const currentPosterUrl = movieData.posterUrl || '';
                 if (posterUrlInput) posterUrlInput.value = currentPosterUrl;
@@ -1134,6 +1146,9 @@ function renderUserTable(users) {
     tbody.innerHTML = "";
     users.forEach(user => {
         const row = document.createElement("tr");
+        const roleUpper = (user.role || "").toUpperCase();
+        const showDelete = roleUpper !== 'USER';
+
         row.innerHTML = `
             <td>${user.fullname || user.fullName || ""}</td>
             <td>${user.email || ""}</td>
@@ -1146,13 +1161,14 @@ function renderUserTable(users) {
                     data-name="${user.fullname || user.fullName || ""}">
                     <i class="fas fa-edit"></i>
                 </button>
+                ${showDelete ? `
                 <button class="action-btn delete js-open-popup"
                     data-popup-target="#delete-confirm-popup"
                     data-id="${user.id}"
                     data-item-type="user" 
                     data-item-name="người dùng ${user.fullname || user.fullName || ""}">
                     <i class="fas fa-user-slash"></i>
-                </button>
+                </button>` : ``}
             </td>
         `;
         tbody.appendChild(row);
@@ -2248,26 +2264,24 @@ function initializeCounterBooking() {
 
         const payload = {
             showtimeId: selectedShowtime.id,
-            seatIds: selectedSeats.map(s => s.id)
+            seatIds: selectedSeats.map(s => s.id),
+            holdToken
         };
-
+        console.log("SENDING PAYLOAD:", JSON.stringify(payload, null, 2));
         confirmBtn.disabled = true;
         confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
 
         adminApi.createCounterBooking(payload, {
             success: (bookingResponse) => {
                 lib.showNotify({ type: 'success', title: 'Thành công', message: `Đã tạo đơn hàng #${bookingResponse.id}` });
-                // Không cần nhả ghế vì createCounterBooking đã xử lý
-                // Chỉ cần reset giao diện
                 resetFlow();
-                // Tải lại danh sách booking để nhân viên thấy đơn vừa tạo
+                fetchAndRenderShowtimesForBooking();
                 fetchAndRenderBookings();
             },
             error: (err) => {
                 lib.showNotify({ type: 'error', title: 'Thất bại', message: err.message });
                 confirmBtn.disabled = false;
                 confirmBtn.textContent = 'Xác Nhận & In Vé';
-                // Tải lại sơ đồ ghế để xem ghế nào đã bị chiếm
                 adminApi.getSeatStatus(selectedShowtime.id, { success: renderSeatMapForBooking });
             }
         });

@@ -24,6 +24,7 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -80,6 +81,26 @@ public class BookingServiceImpl implements BookingService {
 //                .collect(Collectors.toList());
 //    }
 
+    private static final java.time.ZoneId VN_ZONE = java.time.ZoneId.of("Asia/Ho_Chi_Minh");
+
+    private void assertShowtimeBookable(Showtime st) {
+        // Log để soi nguyên nhân thật sự
+        var nowVN = java.time.ZonedDateTime.now(VN_ZONE).toLocalDateTime();
+        log.info("[BOOKABLE] stId={}, status={}, startTime={}, now(VN)={}",
+                st.getId(), st.getStatus(), st.getStartTime(), nowVN);
+
+        // 1) Trạng thái hợp lệ
+        if (st.getStatus() == Showtime.Status.CANCELLED
+                || st.getStatus() == Showtime.Status.ENDED) {
+            throw new SeatUnavailableException("Suất chiếu này không còn khả dụng để đặt vé.");
+        }
+
+        // 2) Chưa quá giờ (cho phép vào trước giờ bắt đầu; nếu muốn grace, đổi minusMinutes)
+        if (st.getStartTime() != null && st.getStartTime().isBefore(nowVN)) {
+            throw new SeatUnavailableException("Suất chiếu này đã bắt đầu/không còn khả dụng.");
+        }
+    }
+
     @Override
     public Booking findBookingById(Long bookingId) {
         return bookingRepository.findById(bookingId)
@@ -91,11 +112,16 @@ public class BookingServiceImpl implements BookingService {
     public BookingResponseDTO createBooking(BookingRequestDTO request, User user) {
         if (!StringUtils.hasText(request.holdToken()) ||
                 !seatHoldService.allHeldByToken(request.showtimeId(), request.seatIds(), request.holdToken())) {
-            throw new SeatUnavailableException("Your seat hold has expired or seats are held by someone else.");
+            throw new SeatUnavailableException("Thời hạn giữ ghế đã hết hoặc có ai đó đang giữ ghế.");
         }
 
         Showtime showtime = showtimeRepository.findById(request.showtimeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Showtime not found"));
+        assertShowtimeBookable(showtime);
+        LocalDateTime now = LocalDateTime.now();
+//        if (showtime.getStatus() == Showtime.Status.SCHEDULED || showtime.getStartTime().isBefore(now)) {
+//            throw new SeatUnavailableException("Suất chiếu này không còn khả dụng để đặt vé.");
+//        }
         List<Seat> requestedSeats = seatRepository.findAllById(request.seatIds());
         if (ticketRepository.existsByShowtimeIdAndSeatIdIn(showtime.getId(), request.seatIds())) {
             seatHoldService.releaseSeats(showtime.getId(), request.seatIds(), request.holdToken());
@@ -141,7 +167,7 @@ public class BookingServiceImpl implements BookingService {
         log.info("Checking seat availability for booking ID {}. Seats: {}", booking.getId(), seatIds);
         // Double-check: vẫn chưa có ai chốt các ghế này
         if (ticketRepository.existsByShowtimeIdAndSeatIdIn(showtimeId, seatIds)) {
-            throw new SeatUnavailableException("Some seats were just booked by others.");
+            throw new SeatUnavailableException("Ghế đã được đặt");
         }
         log.info("Seats are available. Proceeding to create tickets for booking ID {}.", booking.getId());
         // Tạo tickets
@@ -244,31 +270,44 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingResponseDTO createBookingAtCounter(CounterBookingRequestDTO request, User staff) {
-        // Bước 1: Giữ ghế tạm thời với một token duy nhất
-        String holdToken = "counter_" + UUID.randomUUID().toString();
-        boolean held = seatHoldService.holdSeats(request.showtimeId(), request.seatIds(), holdToken, Duration.ofSeconds(60));
+        // 1) Xác thực ghế đang được giữ bởi đúng token
+        boolean ok = seatHoldService.allHeldByToken(
+                request.showtimeId(),
+                request.seatIds(),
+                request.holdToken()
+        );
+        if (!ok) {
+            throw new SeatUnavailableException("Thời hạn giữ ghế đã hết hoặc ghế đang do người khác giữ.");
+        }
 
-        if (!held) {
-            throw new SeatUnavailableException("One or more selected seats are currently held by another user.");
+        // 2) Double-check chưa có ticket (tránh race)
+        if (ticketRepository.existsByShowtimeIdAndSeatIdIn(request.showtimeId(), request.seatIds())) {
+            seatHoldService.releaseSeats(request.showtimeId(), request.seatIds(), request.holdToken());
+            ws.convertAndSend("/topic/showtimes/" + request.showtimeId(),
+                    java.util.Map.of("type", "SEAT_RELEASED", "seatIds", request.seatIds()));
+            throw new SeatUnavailableException("Rất tiếc, một trong các ghế đã được người khác thanh toán xong.");
         }
 
         try {
-            // Lấy thông tin
-            Showtime showtime = showtimeRepository.findById(request.showtimeId()).orElseThrow(/*...*/);
-            List<Seat> requestedSeats = seatRepository.findAllById(request.seatIds());
+            Showtime showtime = showtimeRepository.findById(request.showtimeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Showtime not found"));
+            LocalDateTime now = LocalDateTime.now();
+            if (showtime.getStatus() == Showtime.Status.CANCELLED || showtime.getStartTime().isBefore(now)) {
+                seatHoldService.releaseSeats(request.showtimeId(), request.seatIds(), request.holdToken());
+                throw new SeatUnavailableException("Suất chiếu này không còn khả dụng để đặt vé.");
+            }
+            List<Seat> seats = seatRepository.findAllById(request.seatIds());
 
-            // Tạo Booking
             Booking booking = Booking.builder()
                     .user(staff)
                     .showtime(showtime)
                     .status(Booking.BookingStatus.PAID)
                     .totalPrice(showtime.getPrice().multiply(new BigDecimal(request.seatIds().size())))
                     .transactionId("COUNTER_" + System.currentTimeMillis())
-                    .holdToken(holdToken) // Lưu lại token
+                    .holdToken(request.holdToken())
                     .build();
 
-            // Tạo Tickets
-            List<Ticket> tickets = requestedSeats.stream().map(seat -> Ticket.builder()
+            List<Ticket> tickets = seats.stream().map(seat -> Ticket.builder()
                     .booking(booking)
                     .showtime(showtime)
                     .seat(seat)
@@ -277,19 +316,18 @@ public class BookingServiceImpl implements BookingService {
             ).collect(Collectors.toList());
 
             booking.setTickets(tickets);
-            Booking savedBooking = bookingRepository.save(booking);
+            Booking saved = bookingRepository.save(booking);
 
-            // Bước 3: Nhả hold và phát tín hiệu ghế đã bán
-            seatHoldService.releaseSeats(request.showtimeId(), request.seatIds(), holdToken);
+            // 3) Nhả hold & bắn realtime
+            seatHoldService.releaseSeats(request.showtimeId(), request.seatIds(), request.holdToken());
             ws.convertAndSend("/topic/showtimes/" + request.showtimeId(),
-                    java.util.Map.of("type","SEAT_CONFIRMED","seatIds", request.seatIds()));
+                    java.util.Map.of("type", "SEAT_CONFIRMED", "seatIds", request.seatIds()));
 
-            return bookingMapper.toDto(savedBooking);
-
+            return bookingMapper.toDto(saved);
         } catch (Exception e) {
-            // Rollback: Nếu có lỗi xảy ra, nhả ghế đã giữ
-            seatHoldService.releaseSeats(request.showtimeId(), request.seatIds(), holdToken);
-            throw e; // Ném lại exception để transaction rollback
+            // Nếu lỗi, nhả hold để không kẹt
+            seatHoldService.releaseSeats(request.showtimeId(), request.seatIds(), request.holdToken());
+            throw e;
         }
     }
 }

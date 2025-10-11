@@ -1,8 +1,3 @@
-/* =================================
-   MOVIES PAGE STYLES
-   ================================= */
-
-/* Page Header Banner */
 .page-header {
     padding: 60px 0;
     position: relative;
@@ -85,7 +80,7 @@
     padding: 12px 30px;
     font-size: 1.1rem;
     font-weight: 500;
-    border-radius: 50px; /* Bo tròn để tạo hình viên thuốc */
+    border-radius: 50px;
     cursor: pointer;
     transition: all 0.3s ease;
 }
@@ -102,22 +97,20 @@
 }
 
 
-/* Full Page Movie Grid (Static Cards) */
 .movie-grid-fullpage {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); /* Giảm min-width một chút */
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 30px;
 }
 
-/* --- Movie Card Nâng Cấp --- */
 .movie-card-static {
-    background-color: var(--card-bg); /* Thêm nền cho thẻ */
+    background-color: var(--card-bg);
     border-radius: var(--border-radius);
     overflow: hidden;
-    display: flex; /* Bật Flexbox để kiểm soát layout dọc */
+    display: flex;
     flex-direction: column;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); /* Thêm shadow cho chiều sâu */
-    transition: transform 0.3s ease, box-shadow 0.3s ease; /* Hiệu ứng mượt mà */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .movie-card-static:hover {

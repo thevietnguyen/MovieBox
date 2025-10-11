@@ -34,5 +34,7 @@ public class User {
     private Role role;
 
     private LocalDate joinDate;
+    @Column(name = "is_active", nullable = false)
+    private boolean isActive = true;
 }
 

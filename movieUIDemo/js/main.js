@@ -11,11 +11,9 @@ function normalizeBaseURL() {
 }
 
 function getBasePath() {
-    // Nếu URL hiện tại chứa '/pages/', chúng ta đang ở trong một thư mục con.
     if (window.location.pathname.includes('/pages/')) {
-        return '..'; // Cần đi ngược lên một cấp
+        return '..';
     }
-    // Nếu không, chúng ta đang ở thư mục gốc.
     return '.';
 }
 
@@ -177,12 +175,30 @@ document.addEventListener("DOMContentLoaded", function () {
                             });
                         }
                     },
-                    error: (error) => {
-                        console.error("Lỗi đăng nhập:", error);
+                    // error: (error) => {
+                    //     console.error("Lỗi đăng nhập:", error);
+                    //     lib.showNotify({
+                    //         type: 'error',
+                    //         title: 'Đăng Nhập Thất Bại',
+                    //         message: error.message || 'Sai email hoặc mật khẩu. Vui lòng thử lại.'
+                    //     });
+                    // }
+                    error: (err) => {
+                        console.error("Lỗi đăng nhập:", err);
+
+                        const msg =
+                            // axios/fetch JSON
+                            err?.response?.data?.message ||
+                            err?.response?.data?.error ||
+                            // text thuần hoặc Spring error page (HTML)
+                            (typeof err?.response?.data === 'string' ? err.response.data : null) ||
+                            // lỗi mặc định
+                            'Sai email hoặc mật khẩu. Vui lòng thử lại.';
+
                         lib.showNotify({
                             type: 'error',
                             title: 'Đăng Nhập Thất Bại',
-                            message: error.message || 'Sai email hoặc mật khẩu. Vui lòng thử lại.'
+                            message: msg
                         });
                     }
                 });

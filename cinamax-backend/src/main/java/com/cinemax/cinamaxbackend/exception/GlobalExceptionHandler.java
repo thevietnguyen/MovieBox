@@ -3,6 +3,8 @@ package com.cinemax.cinamaxbackend.exception;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -31,15 +33,11 @@ public class GlobalExceptionHandler {
         Map<String, String> response = Map.of(
                 "message", "File quá lớn! Vui lòng chọn file có dung lượng nhỏ hơn 10MB."
         );
-
-        // Trả về mã lỗi 413 Payload Too Large
         return new ResponseEntity<>(response, HttpStatus.PAYLOAD_TOO_LARGE);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
-
-        // Phân tích thông báo lỗi để đưa ra gợi ý thân thiện hơn
         String message = "Thao tác thất bại do ràng buộc dữ liệu. Vui lòng kiểm tra các bản ghi liên quan.";
 
         if (ex.getCause() != null && ex.getCause().getMessage() != null) {
@@ -48,11 +46,22 @@ public class GlobalExceptionHandler {
                 message = "Không thể xóa suất chiếu này vì đã có vé được bán. Hãy cân nhắc đổi trạng thái của suất chiếu thành 'Đã Hủy'.";
             }
         }
-
-        // Tạo một đối tượng JSON để trả về cho frontend
         Map<String, String> errorResponse = Map.of("message", message);
-
-        // Trả về mã lỗi 409 Conflict, phù hợp cho lỗi ràng buộc dữ liệu
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<Map<String,String>> badCred(BadCredentialsException ex) {
+        return ResponseEntity.status(401).body(Map.of("message", ex.getMessage())); // Sai mật khẩu
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String,String>> denied(AccessDeniedException ex) {
+        return ResponseEntity.status(403).body(Map.of("message", ex.getMessage())); // Không đủ quyền
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<Map<String,String>> runtime(RuntimeException ex) {
+        return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage())); // Lỗi nghiệp vụ khác
     }
 }

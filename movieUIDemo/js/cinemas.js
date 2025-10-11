@@ -81,7 +81,7 @@ function setupCityFilter() {
         const selectedCity = filterCity.value;
         cinemaCards.forEach(card => {
             if (selectedCity === 'all' || selectedCity === card.dataset.city) {
-                card.style.display = 'block';
+                card.style.display = 'flex';
             } else {
                 card.style.display = 'none';
             }

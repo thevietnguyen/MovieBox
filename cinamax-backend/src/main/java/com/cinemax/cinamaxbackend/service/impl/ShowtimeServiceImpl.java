@@ -120,22 +120,34 @@ public class ShowtimeServiceImpl implements ShowtimeService {
     @Override
     @Transactional(readOnly = true)
     public Page<ShowtimeResponseDTO> listForPublic(Pageable pageable, Long movieId, Long cinemaId, LocalDate date) {
+        LocalDateTime now = LocalDateTime.now();
         Specification<Showtime> spec = (root, q, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
+            List<Predicate> ps = new ArrayList<>();
+
+            // 1) Chỉ hiển thị suất còn SCHEDULED
+            ps.add(cb.equal(root.get("status"), Showtime.Status.SCHEDULED));
+
+            // 2) Chỉ các suất chưa diễn ra (>= now)
+            ps.add(cb.greaterThanOrEqualTo(root.get("startTime"), now));
+
+            // 3) Lọc theo ngày (nếu cung cấp)
             if (date != null) {
-                predicates.add(cb.between(root.get("startTime"), date.atStartOfDay(), date.atTime(23, 59, 59)));
+                ps.add(cb.between(root.get("startTime"), date.atStartOfDay(), date.atTime(23, 59, 59)));
             }
+
+            // 4) Lọc theo movie/cinema (nếu cung cấp)
             if (movieId != null) {
-                predicates.add(cb.equal(root.get("movie").get("id"), movieId));
+                ps.add(cb.equal(root.get("movie").get("id"), movieId));
             }
             if (cinemaId != null) {
-                predicates.add(cb.equal(root.get("room").get("cinema").get("id"), cinemaId));
+                ps.add(cb.equal(root.get("room").get("cinema").get("id"), cinemaId));
             }
-            return cb.and(predicates.toArray(new Predicate[0]));
+
+            return cb.and(ps.toArray(new Predicate[0]));
         };
+
         return repo.findAll(spec, pageable).map(mapper::toDto);
     }
-
     @Override
     public List<MovieWithShowtimesDTO> findShowtimesByCinemaAndDate(Long cinemaId, LocalDate date) {
         LocalDateTime startOfDay = date.atStartOfDay();

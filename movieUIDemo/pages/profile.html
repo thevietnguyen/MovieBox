@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thông Tin Tài Khoản - MovieBox</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/profile.css"> <!-- File CSS riêng cho khu vực tài khoản -->
+    <link rel="stylesheet" href="../css/profile.css">
     <link rel="stylesheet" href="../css/font.css">
     <link rel="stylesheet" href="../libs/fontawesome-free-7.0.0-web/css/all.min.css">
     <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> -->
@@ -20,7 +19,6 @@
     <main class="account-page">
         <div class="container">
             <div class="account-layout">
-                <!-- Sidebar Menu cho khu vực tài khoản -->
                 <aside class="account-sidebar">
                     <div class="user-avatar-section">
                         <img src="https://i.pravatar.cc/100" alt="User Avatar" id="user-avatar-img">
@@ -52,9 +50,7 @@
                     </nav>
                 </aside>
 
-                <!-- Nội dung chính -->
                 <section class="account-main-content">
-                    <!-- 1. Tab Thông tin cá nhân (hiển thị mặc định) -->
                     <div id="profile-content" class="content-block active">
                         <h3 class="content-title">Thông tin cá nhân</h3>
                         <form id="profile-form" class="account-form">
@@ -79,7 +75,6 @@
                         </form>
                     </div>
 
-                    <!-- 2. Tab Đổi mật khẩu (ẩn mặc định) -->
                     <div id="password-content" class="content-block" style="display: none;">
                         <h3 class="content-title">Đổi mật khẩu</h3>
                         <form id="change-password-form" class="account-form">
@@ -101,11 +96,9 @@
                         </form>
                     </div>
 
-                    <!-- 3. Tab Lịch sử đặt vé (ẩn mặc định) -->
                     <div id="history-content" class="content-block" style="display: none;">
                         <h3 class="content-title">Lịch sử đặt vé</h3>
                         <div id="booking-history-list">
-                            <!-- Lịch sử đặt vé sẽ được render vào đây bằng JavaScript -->
                             <p>Đang tải lịch sử đặt vé của bạn...</p>
                         </div>
                     </div>

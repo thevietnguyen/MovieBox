@@ -29,7 +29,11 @@ public class MovieController {
             @RequestParam(defaultValue = "6") int size
     ) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("releaseDate").descending());
-        Page<MovieResponseDTO> moviePage = movieService.getPublishedMovies(status, pageable);
+        String normalized = status == null ? "NOW_SHOWING" : status.trim().toUpperCase();
+        if (!normalized.equals("NOW_SHOWING") && !normalized.equals("COMING_SOON")) {
+            normalized = "NOW_SHOWING";
+        }
+        Page<MovieResponseDTO> moviePage = movieService.getPublishedMovies(normalized, pageable);
         return ResponseEntity.ok(moviePage);
     }
 
@@ -37,5 +41,4 @@ public class MovieController {
     public ResponseEntity<List<MovieResponseDTO>> getMoviesForFilter() {
         return ResponseEntity.ok(movieService.getMoviesForFilter());
     }
-
 }

@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeSchedulesPage();
 });
 
-// 1. Tách biệt các lệnh gọi API
 const schedulesApi = {
     getMoviesForFilter: (callbacks) => {
         lib.get({ url: `${API_BASE_URL}/movies/for-filter`, ...callbacks });

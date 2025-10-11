@@ -1,6 +1,11 @@
 spring:
+  jackson:
+    time-zone: Asia/Ho_Chi_Minh
+    serialization:
+      WRITE_DATES_AS_TIMESTAMPS: false
+
   datasource:
-    url: jdbc:mysql://localhost:3306/cinemax_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Bangkok
+    url: jdbc:mysql://localhost:3306/cinemax_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
     username: root
     password: 753951
   jpa:
@@ -10,6 +15,7 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
         format_sql: true
+        jdbc.time_zone: UTC
   servlet:
     multipart:
       max-file-size: 20MB
@@ -58,3 +64,6 @@ vnpay:
   url: "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
 #  return-url: "http://127.0.0.1:5501/pages/booking-result.html"
   return-url: "http://localhost:8080/api/public/payment/vnpay-return"
+
+server:
+  timezone: Asia/Ho_Chi_Minh

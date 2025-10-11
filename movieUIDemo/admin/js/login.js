@@ -26,7 +26,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 window.location.href = '../admin/index.html';
             },
             error: (err) => {
-                errorMessage.textContent = err.message || 'Sai thông tin đăng nhập hoặc không có quyền truy cập.';
+                console.error('Đăng nhập thất bại:', err);
+                const status = err?.response?.status ?? err?.status ?? null;
+                let msg =
+                    err?.response?.data?.message ||
+                    err?.response?.data?.error ||
+                    (typeof err?.response?.data === 'string' ? err.response.data : null) ||
+                    (typeof err?.message === 'string' && err.message !== 'Lỗi không xác định.' ? err.message : null);
+                if (!msg) {
+                    if (status === 401) msg = 'Sai email hoặc mật khẩu.';
+                    else if (status === 403) msg = 'Không có quyền truy cập (tài khoản không phải ADMIN/STAFF hoặc bị chặn).';
+                    else msg = 'Không thể đăng nhập. Vui lòng thử lại.';
+                }
+                errorMessage.textContent = msg;
             }
         });
     });

@@ -49,9 +49,9 @@
           <li>
             <a href="#sell-tickets" class="nav-link"><i class="fas fa-cash-register"></i><span>Bán Vé Tại Quầy</span></a>
           </li>
-          <li>
-            <a href="#settings" class="nav-link"><i class="fas fa-cog"></i><span>Cài Đặt</span></a>
-          </li>
+<!--          <li>-->
+<!--            <a href="#settings" class="nav-link"><i class="fas fa-cog"></i><span>Cài Đặt</span></a>-->
+<!--          </li>-->
 
         </ul>
       </nav>
@@ -429,8 +429,13 @@
               <label>Trạng thái</label><select name="status">
                 <option value="now-showing">Đang Chiếu</option>
                 <option value="coming-soon">Sắp Chiếu</option>
+                <option value="ended">Đã Kết Thúc</option>
               </select>
             </div>
+          </div>
+          <div class="form-group">
+            <label>Ngày phát hành</label>
+            <input type="date" name="releaseDate" placeholder="YYYY-MM-DD">
           </div>
           <div class="form-group">
             <label>Poster Phim</label>

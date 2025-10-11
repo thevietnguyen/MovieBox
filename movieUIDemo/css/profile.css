@@ -283,7 +283,7 @@
 
 .ticket-price {
     font-weight: 600;
-    color: var(--secondary-color);
+    color: black;
 }
 
 .ticket-booking-date {

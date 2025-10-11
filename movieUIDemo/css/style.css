@@ -97,13 +97,10 @@ img {
     font-size: 0.9rem;
 }
 
-/* =================================
-   HEADER (PHẦN NÀY ĐÃ ĐƯỢC SỬA)
-   ================================= */
 header {
     background-color: var(--card-bg);
     padding: 15px 0;
-    position: sticky;
+    position: relative;
     top: 0;
     z-index: 1000;
     box-shadow: 0 2px 10px rgba(0,0,0,0.3);
@@ -126,7 +123,7 @@ header nav.container {
 .logo span {
     font-size: 1.8rem;
     font-weight: 700;
-    font-family: 'Oswald', sans-serif; /* Giữ font Oswald cho logo */
+    font-family: 'Oswald', sans-serif;
 }
 
 .logo i {
@@ -154,7 +151,7 @@ header nav.container {
     gap: 12px;
 }
 
-/* --- Search Bar (dạng viên thuốc) --- */
+
 .search-bar {
     position: relative;
 }
@@ -184,14 +181,13 @@ header nav.container {
 }
 
 
-/* --- Auth Actions --- */
 .auth-actions {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-/* Icon người dùng khi chưa đăng nhập */
+
 .user-icon-link {
     display: flex;
     align-items: center;
@@ -205,14 +201,14 @@ header nav.container {
     color: var(--text-light);
 }
 
-/* Nút Đăng Nhập (dạng viên thuốc) */
+
 .sign-in-btn {
     padding: 10px 24px;
     font-size: 0.9rem;
     border-radius: 50px;
 }
 
-/* Link thông tin người dùng khi đã đăng nhập */
+
 .user-profile-link {
     display: flex;
     align-items: center;
@@ -244,9 +240,6 @@ header nav.container {
 }
 
 
-/* =================================
-   PHẦN CÒN LẠI GIỮ NGUYÊN
-   ================================= */
 
 /* Hero Section */
 .hero {
@@ -489,8 +482,9 @@ main > section:last-of-type {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: calc((100% / 5) - 16px);
+    grid-template-columns: repeat(5, 1fr);
     gap: 20px;
-    overflow-x: auto;
+    overflow-x: hidden;
     padding-bottom: 20px;
     scrollbar-width: thin;
     scrollbar-color: var(--primary-color) var(--card-bg);
@@ -540,10 +534,9 @@ main > section:last-of-type {
     display: block;
     position: relative;
     overflow: hidden;
-    border-radius: var(--border-radius) var(--border-radius) 0 0; /* Bo góc trên */
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
 }
 
-/* Tái sử dụng style của lớp phủ từ các thẻ phim khác */
 .coming-soon-poster-link .card-overlay {
     position: absolute;
     top: 0;
@@ -1136,12 +1129,6 @@ footer {
 
 
 /* Trong file style.css */
-
-/* =================================
-   USER DROPDOWN MENU STYLES
-   ================================= */
-
-/* Sửa lại user-profile-link thành button */
 #user-menu-trigger {
     background: none;
     border: none;

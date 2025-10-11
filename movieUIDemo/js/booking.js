@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
             pendingBooking = JSON.parse(bookingDataString);
             renderBookingDetails();
         } else {
-            renderBookingDetails(); // Sẽ hiển thị lỗi "không tìm thấy thông tin"
+            renderBookingDetails();
         }
 
         // Gán sự kiện cho các nút chọn phương thức thanh toán
